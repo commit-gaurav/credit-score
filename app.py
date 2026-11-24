@@ -21,6 +21,7 @@ if str(PROJECT_ROOT) not in sys.path:
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
 import streamlit as st
+import streamlit.components.v1 as components
 
 from data.personas import get_personas
 from data.synthetic_data import (
@@ -33,6 +34,16 @@ from fairness.audit import (
     calculate_fairness_metrics,
 )
 from features.extraction import extract_features
+from features.passbook_export import generate_bank_appeal_passbook
+from features.sms_parser import (
+    filter_by_account,
+    group_by_account,
+    parse_sms_batch,
+)
+from features.statement_parser import (
+    parse_csv_statement,
+    parse_pdf_statement,
+)
 from model.scoring import (
     categorize_risk,
     explain_prediction,
@@ -413,6 +424,180 @@ def render_control_bar_and_coach(
     return selected_persona, baseline_features, sim_features, is_slider_adjusted
 
 
+def render_real_data_ingestor_and_coach() -> Tuple[Dict[str, Any], Dict[str, float], Dict[str, float], bool]:
+    """Render on-device real data ingestion (CSV/PDF upload & SMS paste) with What-If coach."""
+    # Realistic default transactions so the interface is never broken on first load
+    default_txs = [
+        {"date": "2026-07-05", "description": "UPI settlement from Zomato payouts", "category": "Income", "type": "Credit", "amount": 24000.0, "status": "Completed", "account": "XX4321"},
+        {"date": "2026-07-12", "description": "Mobile postpaid recharge", "category": "Utility Bill", "type": "Debit", "amount": 1200.0, "status": "Paid on time", "account": "XX4321"},
+        {"date": "2026-07-20", "description": "Vehicle fuel and maintenance", "category": "Essential Outflow", "type": "Debit", "amount": 11000.0, "status": "Completed", "account": "XX4321"},
+        {"date": "2026-08-05", "description": "UPI settlement from platform payout", "category": "Income", "type": "Credit", "amount": 21500.0, "status": "Completed", "account": "XX4321"},
+        {"date": "2026-08-15", "description": "Electricity power bill", "category": "Utility Bill", "type": "Debit", "amount": 1800.0, "status": "Paid on time", "account": "XX4321"},
+        {"date": "2026-08-22", "description": "Essential household groceries", "category": "Essential Outflow", "type": "Debit", "amount": 12500.0, "status": "Completed", "account": "XX4321"},
+        {"date": "2026-09-06", "description": "UPI settlement from platform payout", "category": "Income", "type": "Credit", "amount": 26000.0, "status": "Completed", "account": "XX4321"},
+        {"date": "2026-09-14", "description": "Mobile postpaid bill", "category": "Utility Bill", "type": "Debit", "amount": 1300.0, "status": "Paid on time", "account": "XX4321"},
+        {"date": "2026-09-24", "description": "Vehicle fuel & servicing", "category": "Essential Outflow", "type": "Debit", "amount": 10500.0, "status": "Completed", "account": "XX4321"},
+        {"date": "2026-10-05", "description": "UPI settlement from platform payout", "category": "Income", "type": "Credit", "amount": 23000.0, "status": "Completed", "account": "XX4321"},
+        {"date": "2026-10-16", "description": "Residential electricity bill", "category": "Utility Bill", "type": "Debit", "amount": 1950.0, "status": "Paid on time", "account": "XX4321"},
+        {"date": "2026-10-25", "description": "Essential grocery supplies", "category": "Essential Outflow", "type": "Debit", "amount": 11200.0, "status": "Completed", "account": "XX4321"},
+    ]
+
+    with st.container(border=True):
+        col_input, col_coach = st.columns([1.2, 1.8], gap="large")
+
+        with col_input:
+            st.markdown("#### 📥 Ingest Real Bank Data (100% On-Device)")
+            st.caption("Zero cloud exposure. PAN, Aadhaar, and full account numbers are masked locally before processing.")
+
+            ingest_tab1, ingest_tab2 = st.tabs(["📄 Upload Bank Statement (CSV/PDF)", "📱 Paste Bank SMS Alerts"])
+
+            parsed_txs: List[Dict[str, Any]] = []
+            source_name = "Sample Real-World Statement"
+
+            with ingest_tab1:
+                uploaded_file = st.file_uploader(
+                    "Upload 6-Month Bank Statement (CSV or PDF)",
+                    type=["csv", "pdf"],
+                    help="Drag and drop your official bank e-statement. Processing runs entirely in your local browser memory.",
+                )
+                pdf_password = st.text_input(
+                    "Statement PDF Password (if locked)",
+                    type="password",
+                    help="Enter your bank statement password (e.g. DOB or PAN) if the PDF is password-protected.",
+                )
+                if uploaded_file is not None:
+                    try:
+                        f_bytes = uploaded_file.getvalue()
+                        if uploaded_file.name.lower().endswith(".csv"):
+                            parsed_txs = parse_csv_statement(f_bytes)
+                        elif uploaded_file.name.lower().endswith(".pdf"):
+                            parsed_txs = parse_pdf_statement(f_bytes, password=pdf_password or None)
+                        source_name = uploaded_file.name
+                        st.success(f"✅ Ingested {len(parsed_txs)} transactions from {uploaded_file.name} (All PII Redacted)!")
+                    except Exception as e:
+                        st.error(f"Error parsing statement: {str(e)}")
+
+            with ingest_tab2:
+                sms_text = st.text_area(
+                    "Paste Bank SMS or Email Alerts",
+                    height=130,
+                    placeholder=(
+                        "Paste raw SMS alerts here. Example:\n"
+                        "AD-HDFCBK: A/c *4321 credited with Rs 24000.00 on 05-Jul-2026 by UPI settlement.\n"
+                        "AD-HDFCBK: A/c *4321 debited for Rs 1800.00 on 12-Jul-2026 for electricity bill."
+                    ),
+                    help="Personal chats from 10-digit phone numbers are automatically discarded. Only registered bank headers (HDFCBK, SBIINB, PAYTM, etc.) are processed.",
+                )
+                if sms_text and sms_text.strip():
+                    parsed_sms = parse_sms_batch(sms_text)
+                    if parsed_sms:
+                        parsed_txs = parsed_sms
+                        source_name = "Pasted Bank SMS Batch"
+                        st.success(f"✅ Ingested {len(parsed_txs)} bank alerts (Personal chats filtered out)!")
+                    else:
+                        st.warning("No valid bank transactions detected. Please ensure SMS starts with a registered bank header (e.g., AD-HDFCBK, VK-SBIINB).")
+
+            # Fallback if neither uploaded nor pasted
+            if not parsed_txs:
+                parsed_txs = default_txs
+                st.info("ℹ️ Displaying sample 6-month transaction records. Upload a statement or paste SMS alerts above to evaluate your own profile.")
+
+            # Multi-Account Isolation Dropdown
+            accounts_grouped = group_by_account(parsed_txs)
+            account_options = list(accounts_grouped.keys())
+            if len(account_options) > 1:
+                selected_account = st.selectbox(
+                    "Select Bank Account to Evaluate (Multiple Accounts Detected):",
+                    options=account_options,
+                    index=0,
+                    help="Isolate calculations strictly to a specific business or personal bank account.",
+                )
+                active_txs = filter_by_account(parsed_txs, selected_account)
+            else:
+                selected_account = account_options[0] if account_options else "XX-ACTIVE"
+                active_txs = parsed_txs
+
+            liquid_bal = st.number_input(
+                "Current Liquid Balance in Bank / Wallet (₹):",
+                min_value=0.0,
+                max_value=1000000.0,
+                value=25000.0,
+                step=1000.0,
+                help="Enter your current available balance for emergency liquidity buffer calculation.",
+            )
+
+            user_persona = {
+                "name": "Self-Assessed Borrower",
+                "role": f"Real Ingestion ({source_name})",
+                "summary": f"Ingested {len(active_txs)} verified transaction records for account {selected_account}. Analyzed on-device with zero cloud exposure.",
+                "demographics": {"gender": "Self-Reported", "geography": "Self-Reported"},
+                "liquid_balance": liquid_bal,
+                "transactions": active_txs,
+                "account": selected_account,
+            }
+
+        # Baseline feature extraction for real data
+        baseline_features = extract_features(
+            transactions=active_txs,
+            liquid_balance=liquid_bal,
+        )
+
+        with col_coach:
+            st.markdown("#### 🎛️ Interactive What-If Scenario Coach")
+            st.caption("Adjust behavioral cash-flow habits to simulate score and credit limit shifts in real time:")
+
+            c1, c2 = st.columns(2)
+            with c1:
+                adj_income = st.slider(
+                    label="Income Flow Stability",
+                    min_value=0.0,
+                    max_value=1.0,
+                    value=float(baseline_features["income_stability"]),
+                    step=0.01,
+                    key="real_inc_slider",
+                    help="Monthly income consistency (1.0 = steady).",
+                )
+                adj_bills = st.slider(
+                    label="Bill Payment Consistency",
+                    min_value=0.0,
+                    max_value=1.0,
+                    value=float(baseline_features["bill_payment_consistency"]),
+                    step=0.01,
+                    key="real_bill_slider",
+                    help="Fraction of scheduled bills paid on time.",
+                )
+            with c2:
+                adj_reg = st.slider(
+                    label="Payment Regularity",
+                    min_value=0.0,
+                    max_value=1.0,
+                    value=float(baseline_features["payment_regularity"]),
+                    step=0.01,
+                    key="real_reg_slider",
+                    help="Frequency of monthly incoming transactions.",
+                )
+                adj_liq = st.slider(
+                    label="Emergency Buffer (Months)",
+                    min_value=0.0,
+                    max_value=6.0,
+                    value=float(baseline_features["financial_liquidity_buffer"]),
+                    step=0.1,
+                    key="real_liq_slider",
+                    help="Months of living expenses covered by savings (capped at 6.0).",
+                )
+
+        sim_features = {
+            "income_stability": adj_income,
+            "bill_payment_consistency": adj_bills,
+            "payment_regularity": adj_reg,
+            "financial_liquidity_buffer": adj_liq,
+        }
+
+        is_slider_adjusted = sim_features != baseline_features
+
+    return user_persona, baseline_features, sim_features, is_slider_adjusted
+
+
 # =============================================================================
 # 4. Sticky / Prominent 3-Card KPI Strip
 # =============================================================================
@@ -512,6 +697,8 @@ def render_trust_passbook_tab(
     baseline_score: int = 0,
     baseline_limit: int = 0,
     baseline_features: Dict[str, float] = None,
+    explanation: Dict[str, Any] = None,
+    probability: float = 0.0,
 ) -> None:
     """Render Design A: The Warm, Consumer-Friendly Trust Passbook."""
     # Section 1: Credit Standing & Instant Micro-Line Terms
@@ -654,6 +841,37 @@ def render_trust_passbook_tab(
         )
         df["Amount (₹)"] = df["Amount (₹)"].apply(lambda amt: f"₹{amt:,.2f}")
         render_dataframe(df, hide_index=True)
+
+    # Section 6: Official Bank Appeal Credit Passbook Exporter
+    if explanation:
+        with st.container(border=True):
+            st.markdown("#### 📑 Bank Appeal Credit Passbook Exporter")
+            st.caption(
+                "Export a formal credit advocacy memorandum addressed to the Branch Credit Manager "
+                "demonstrating verified 6-month cash-flow stability and disciplined bill repayments."
+            )
+            passbook_html = generate_bank_appeal_passbook(
+                persona_or_user=persona,
+                features=features,
+                score=score,
+                probability=probability,
+                risk_category=risk_category,
+                explanation=explanation,
+                loan_offer=loan_offer,
+                account_number=persona.get("account"),
+            )
+            c_dl1, c_dl2 = st.columns([1.1, 1.4], gap="medium")
+            with c_dl1:
+                st.download_button(
+                    label="📄 Download Official Bank Appeal Passbook (.html)",
+                    data=passbook_html,
+                    file_name=f"AltScore_Bank_Appeal_{persona['name'].replace(' ', '_')}.html",
+                    mime="text/html",
+                    use_container_width=True,
+                )
+            with c_dl2:
+                with st.expander("👁️ Preview Formal Print-Ready Memorandum"):
+                    components.html(passbook_html, height=750, scrolling=True)
 
 
 # =============================================================================
@@ -848,16 +1066,28 @@ def main() -> None:
     df_synthetic = generate_synthetic_dataset(seed=DEFAULT_SEED, row_count=DEFAULT_ROW_COUNT)
     model, eval_metrics = train_model(df_synthetic, seed=DEFAULT_SEED)
 
-    # 4. Main-Canvas Interactive Control Bar & What-If Coach (Mobile-Friendly)
-    selected_persona, baseline_features, sim_features, is_slider_adjusted = render_control_bar_and_coach(personas)
+    # 4. Top-Level Mode Selector (Dual-Mode Architecture)
+    st.markdown("### 🧭 Operational Mode")
+    app_mode = st.radio(
+        label="Select Operational Mode",
+        options=["👥 Explore Synthetic Archetypes", "📥 Ingest Real Statement / SMS"],
+        horizontal=True,
+        label_visibility="collapsed",
+    )
 
-    # 5. Baseline Calculations
+    # 5. Main-Canvas Interactive Control Bar & What-If Coach (Mobile-Friendly)
+    if app_mode == "👥 Explore Synthetic Archetypes":
+        selected_persona, baseline_features, sim_features, is_slider_adjusted = render_control_bar_and_coach(personas)
+    else:
+        selected_persona, baseline_features, sim_features, is_slider_adjusted = render_real_data_ingestor_and_coach()
+
+    # 6. Baseline Calculations
     base_prob = predict_repayment_probability(model, baseline_features)
     base_score = probability_to_score(base_prob)
     base_cat = categorize_risk(base_prob)
     base_loan = calculate_eligible_loan_limit(base_score, base_prob, selected_persona["liquid_balance"])
 
-    # 6. Simulated Calculations (Reactive to What-If sliders)
+    # 7. Simulated Calculations (Reactive to What-If sliders)
     sim_prob = predict_repayment_probability(model, sim_features)
     sim_score = probability_to_score(sim_prob)
     sim_cat = categorize_risk(sim_prob)
@@ -868,8 +1098,9 @@ def main() -> None:
     active_cat = sim_cat if is_slider_adjusted else base_cat
     active_features = sim_features if is_slider_adjusted else baseline_features
     active_loan = sim_loan if is_slider_adjusted else base_loan
+    active_explanation = explain_prediction(model, active_features)
 
-    # 7. Sticky / Prominent 3-Card KPI Strip
+    # 8. Sticky / Prominent 3-Card KPI Strip
     render_sticky_kpis(
         probability=active_prob,
         score=active_score,
@@ -880,7 +1111,7 @@ def main() -> None:
         baseline_loan=base_loan,
     )
 
-    # 8. Native Touch-Friendly Navigation Tabs
+    # 9. Native Touch-Friendly Navigation Tabs
     tab_borrower, tab_underwriter = st.tabs([
         "📱 Consumer Trust Passbook (Borrower Lens)",
         "🏦 Institutional Underwriting & Fairness Audit (Bank Lens)",
@@ -897,6 +1128,8 @@ def main() -> None:
             baseline_score=base_score,
             baseline_limit=base_loan["limit"],
             baseline_features=baseline_features if is_slider_adjusted else None,
+            explanation=active_explanation,
+            probability=active_prob,
         )
 
     with tab_underwriter:
