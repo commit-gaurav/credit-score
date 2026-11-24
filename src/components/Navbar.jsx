@@ -1,7 +1,7 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { ShieldCheck, HelpCircle, User, Home, Database, Layers } from 'lucide-react';
+import { ShieldCheck, HelpCircle, User, Home, Landmark, Database, Layers } from 'lucide-react';
 
 export default function Navbar({ onOpenAbout }) {
   const { user, isAuthenticated } = useAuth();
@@ -32,7 +32,7 @@ export default function Navbar({ onOpenAbout }) {
             </div>
           </NavLink>
 
-          {/* Center: Main Page Navigation Links (Home, Your Data, Ledger) */}
+          {/* Center: Main Page Navigation Links (Home, Loan, Your Data, Ledger) */}
           <nav className="hidden md:flex items-center gap-2 p-1 rounded-full neu-inset">
             <NavLink
               to="/"
@@ -47,6 +47,20 @@ export default function Navbar({ onOpenAbout }) {
             >
               <Home className="w-3.5 h-3.5" />
               <span>Home</span>
+            </NavLink>
+
+            <NavLink
+              to="/loan"
+              className={({ isActive }) =>
+                `px-5 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-2 ${
+                  isActive
+                    ? 'neu-raised bg-canvas text-accent-blue font-extrabold shadow-sm'
+                    : 'text-text-muted hover:text-text-main'
+                }`
+              }
+            >
+              <Landmark className="w-3.5 h-3.5" />
+              <span>Loan</span>
             </NavLink>
 
             <NavLink
@@ -126,6 +140,20 @@ export default function Navbar({ onOpenAbout }) {
         >
           <Home className="w-4 h-4" />
           <span className="text-[10px]">Home</span>
+        </NavLink>
+
+        <NavLink
+          to="/loan"
+          className={({ isActive }) =>
+            `flex-1 min-h-[48px] py-1 flex flex-col items-center justify-center gap-1 rounded-xl transition-all ${
+              isActive
+                ? 'neu-inset text-accent-blue font-extrabold bg-[#E2DFD9]'
+                : 'text-text-muted hover:text-text-main'
+            }`
+          }
+        >
+          <Landmark className="w-4 h-4" />
+          <span className="text-[10px]">Loan</span>
         </NavLink>
 
         <NavLink

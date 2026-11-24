@@ -563,12 +563,12 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* Secondary Navigation Button to Your Data */}
+              {/* Primary Action Button to Dedicated Loan Page & Goal Planner */}
               <NavLink
-                to="/your-data"
-                className="neu-btn neu-pill py-3 px-5 text-xs sm:text-sm font-extrabold text-accent-blue flex items-center justify-center gap-2 hover:border-accent-blue/40 mt-1"
+                to="/loan"
+                className="neu-btn-primary neu-pill py-3 px-5 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm mt-1"
               >
-                <span>View Your Data & Health Signals</span>
+                <span>View Full Loan Details & Goal Planner</span>
                 <ArrowRight className="w-4 h-4" />
               </NavLink>
             </div>

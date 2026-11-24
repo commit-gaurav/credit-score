@@ -7,6 +7,7 @@
 - Routes:
   * `/login`: Authentication page with Google Sign-In.
   * `/`: Home page (Credit standing dashboard, What-If simulator, and Passbook view).
+  * `/loan`: Loan page (Pre-approved limits, EMI calculations, terms, and lender disbursal).
   * `/your-data`: Your Data page (Uploaded bank statements, SMS alerts ingestion, plain-English behavioral metrics, and statement management).
   * `/ledger`: Ledger page (Sanitized 6-month periodic transaction flow, search, and category filters).
   * `/profile`: User profile, account management, liquid savings runway, and on-device privacy controls.
@@ -14,7 +15,7 @@
 
 ## 2. Authentication & Protected Routes
 - Protected routes via `AuthContext` using Google Authentication (`@react-oauth/google`).
-- Unauthenticated users attempting to access protected pages (`/`, `/your-data`, `/ledger`, `/profile`) are redirected to `/login`.
+- Unauthenticated users attempting to access protected pages (`/`, `/loan`, `/your-data`, `/ledger`, `/profile`) are redirected to `/login`.
 - Clean Neumorphic login screen with Google OAuth button and on-device privacy guarantee.
 
 ## 3. Strict Real-Data Rule (No Prototype Elements)
@@ -31,11 +32,11 @@
 - Keep every page uncluttered with generous whitespace and clear visual hierarchy.
 - Top Navbar (Desktop `>= 768px`):
   * Left: Brand Logo + "AltScore AI".
-  * Center: Main page navigation links (`Home`, `Your Data`, `Ledger`) with active pill indicator.
+  * Center: Main page navigation links (`Home`, `Loan`, `Your Data`, `Ledger`) with active pill indicator.
   * Right: `About` icon button placed directly beside the `Profile` icon/avatar button.
 - Mobile Navigation (`< 768px`):
   * Top bar: Brand logo (left) + `About` icon placed directly beside the `Profile` icon (right).
-  * Sticky bottom navigation bar with Neumorphic touch-friendly icon tabs (`Home`, `Your Data`, `Ledger`, `Profile`) adhering to minimum 48px touch target height.
+  * Sticky bottom navigation bar with Neumorphic touch-friendly icon tabs (`Home`, `Loan`, `Your Data`, `Ledger`, `Profile`) with clean icon + short label, adhering to minimum 48px touch target height.
 
 ## 6. Warm Earthy Neumorphic Palette (Light Mode Only — Eye-Friendly & Colorful)
 - NEVER add dark mode or dark-mode toggles.
@@ -67,5 +68,14 @@
 - Floating AI Financial Coach must be positioned with proper bottom clearance on mobile (`bottom-20` on `< 768px`) to never overlap the sticky bottom navigation bar.
 - Keep all data parsing and PII redaction strictly client-side (on-device) in browser memory.
 
-## 9. Verification Rule
+## 9. No Duplicate UI Controls
+- Never repeat the same metric, button, or value readout twice inside the same card or modal.
+- Avoid floating thumb bubbles on sliders that already display a prominent numeric value above.
+- Restrict to only one primary Download action button per modal or view.
+
+## 10. Unified Modal Backdrop
+- All modals (About, Passbook Preview, SMS/Email Paste) MUST render via `ReactDOM.createPortal(..., document.body)` outside `<LiquidGlassTransition>`.
+- Use one shared `<ModalBackdrop>` component (`fixed inset-0 z-50 bg-[#1C2026]/55 backdrop-blur-[3px]`) so the entire background darkens consistently across all devices.
+
+## 11. Verification Rule
 - After every code change, always run `npm run build` and fix all build/lint errors before finishing the turn.

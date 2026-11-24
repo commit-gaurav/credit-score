@@ -12,6 +12,7 @@ import LiquidGlassTransition from './components/LiquidGlassTransition';
 // Multi-Page Routes
 import LoginPage from './pages/LoginPage';
 import HomePage from './pages/HomePage';
+import LoanPage from './pages/LoanPage';
 import YourDataPage from './pages/YourDataPage';
 import LedgerPage from './pages/LedgerPage';
 import ProfilePage from './pages/ProfilePage';
@@ -38,6 +39,14 @@ function AppLayout() {
               element={
                 <ProtectedRoute>
                   <HomePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/loan"
+              element={
+                <ProtectedRoute>
+                  <LoanPage />
                 </ProtectedRoute>
               }
             />
