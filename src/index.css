@@ -1,0 +1,139 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Earthy Color Accent System (GEMINI.md Spec) */
+    --color-sage: #4F7A65;
+    --color-sage-wash: rgba(79, 122, 101, 0.12);
+    --color-sage-tint: #DCE6DF;
+
+    --color-slate-blue: #3B6790;
+    --color-slate-blue-wash: rgba(59, 103, 144, 0.12);
+    --color-slate-blue-tint: #DCE5EE;
+
+    --color-terracotta: #C46D4E;
+    --color-terracotta-wash: rgba(196, 109, 78, 0.12);
+    --color-terracotta-tint: #EFE0DA;
+
+    --color-warm-ochre: #C58B32;
+    --color-warm-ochre-wash: rgba(197, 139, 50, 0.12);
+    --color-warm-ochre-tint: #F0E6D2;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: #E6E4DF;
+    color: #1C2026;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-color: #E6E4DF;
+    color: #1C2026;
+    font-family: 'Plus Jakarta Sans', Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* Universal tabular numerals to prevent digit jittering */
+  .tabular-nums,
+  [data-tabular="true"],
+  input[type="number"],
+  .number-display {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Strict Warm-Grey Neumorphic Utilities (GEMINI.md Spec) */
+.neu-raised {
+  background: #E6E4DF;
+  box-shadow: -6px -6px 14px rgba(255, 254, 250, 0.88), 6px 6px 14px rgba(178, 173, 164, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.neu-raised-sm {
+  background: #E6E4DF;
+  box-shadow: -3px -3px 8px rgba(255, 254, 250, 0.88), 3px 3px 8px rgba(178, 173, 164, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.neu-inset {
+  background: #E6E4DF;
+  box-shadow: inset 4px 4px 8px rgba(178, 173, 164, 0.55), inset -4px -4px 8px rgba(255, 254, 250, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.neu-inset-sm {
+  background: #E6E4DF;
+  box-shadow: inset 2px 2px 5px rgba(178, 173, 164, 0.55), inset -2px -2px 5px rgba(255, 254, 250, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.neu-btn {
+  background: #E6E4DF;
+  box-shadow: -5px -5px 12px rgba(255, 254, 250, 0.88), 5px 5px 12px rgba(178, 173, 164, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  user-select: none;
+}
+
+.neu-btn:hover {
+  box-shadow: -7px -7px 16px rgba(255, 254, 250, 0.95), 7px 7px 16px rgba(178, 173, 164, 0.65);
+}
+
+.neu-btn:active,
+.neu-btn-active {
+  box-shadow: inset 4px 4px 8px rgba(178, 173, 164, 0.55), inset -4px -4px 8px rgba(255, 254, 250, 0.85) !important;
+  transform: translateY(1px);
+}
+
+/* Primary Extruded Slate Blue Neumorphic CTA */
+.neu-btn-primary {
+  background-color: #3B6790;
+  color: #FAF9F6;
+  box-shadow: -4px -4px 10px rgba(255, 254, 250, 0.65), 5px 5px 12px rgba(45, 78, 109, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  user-select: none;
+}
+
+.neu-btn-primary:hover {
+  background-color: #32577a;
+  box-shadow: -5px -5px 12px rgba(255, 254, 250, 0.75), 6px 6px 14px rgba(45, 78, 109, 0.55);
+}
+
+.neu-btn-primary:active {
+  box-shadow: inset 3px 3px 6px rgba(25, 45, 65, 0.6), inset -3px -3px 6px rgba(255, 255, 255, 0.2) !important;
+  transform: translateY(1px);
+}
+
+.neu-pill {
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(178, 173, 164, 0.45);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(178, 173, 164, 0.75);
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
