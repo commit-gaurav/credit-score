@@ -58,6 +58,7 @@ export default function YourDataPage() {
       title: 'Income Stability',
       value: `${(simulatedMetrics.incomeStability * 100).toFixed(0)}%`,
       percentage: Math.min(100, Math.max(0, simulatedMetrics.incomeStability * 100)),
+      surfaceClass: 'neu-surface-slate',
       rating:
         simulatedMetrics.incomeStability >= 0.85
           ? 'Strong'
@@ -66,11 +67,11 @@ export default function YourDataPage() {
           : 'Needs Attention',
       ratingColor:
         simulatedMetrics.incomeStability >= 0.85
-          ? 'text-[#3B6790] bg-[#DCE5EE] border-[#3B6790]/35'
+          ? 'text-[#2F5D8A] bg-[#DEE3E8] border-[#2F5D8A]/35'
           : simulatedMetrics.incomeStability >= 0.7
-          ? 'text-[#C58B32] bg-[#F0E6D2] border-[#C58B32]/35'
-          : 'text-[#C46D4E] bg-[#EFE0DA] border-[#C46D4E]/35',
-      colorHex: '#3B6790', // Slate Blue
+          ? 'text-[#B87D28] bg-[#EAE4D7] border-[#B87D28]/35'
+          : 'text-[#B85D40] bg-[#EAE0DC] border-[#B85D40]/35',
+      colorHex: '#2F5D8A', // Slate-Cobalt
       icon: TrendingUp,
       explanation:
         'Consistent month-over-month inflow amounts demonstrate dependable earning power without sudden seasonal dips.',
@@ -80,6 +81,7 @@ export default function YourDataPage() {
       title: 'Bill Discipline',
       value: `${(simulatedMetrics.billConsistency * 100).toFixed(0)}%`,
       percentage: Math.min(100, Math.max(0, simulatedMetrics.billConsistency * 100)),
+      surfaceClass: 'neu-surface-sage',
       rating:
         simulatedMetrics.billConsistency >= 0.95
           ? 'Strong'
@@ -88,11 +90,11 @@ export default function YourDataPage() {
           : 'Needs Attention',
       ratingColor:
         simulatedMetrics.billConsistency >= 0.95
-          ? 'text-[#4F7A65] bg-[#DCE6DF] border-[#4F7A65]/35'
+          ? 'text-[#3F6F58] bg-[#DFE5DF] border-[#3F6F58]/35'
           : simulatedMetrics.billConsistency >= 0.8
-          ? 'text-[#C58B32] bg-[#F0E6D2] border-[#C58B32]/35'
-          : 'text-[#C46D4E] bg-[#EFE0DA] border-[#C46D4E]/35',
-      colorHex: '#4F7A65', // Sage Green
+          ? 'text-[#B87D28] bg-[#EAE4D7] border-[#B87D28]/35'
+          : 'text-[#B85D40] bg-[#EAE0DC] border-[#B85D40]/35',
+      colorHex: '#3F6F58', // Deep Sage Green
       icon: ShieldCheck,
       explanation:
         'Disciplined on-time utility and telecom settlements prove your commitment to honoring fixed living obligations.',
@@ -102,6 +104,7 @@ export default function YourDataPage() {
       title: 'Deposit Regularity',
       value: `${(simulatedMetrics.paymentRegularity * 100).toFixed(0)}%`,
       percentage: Math.min(100, Math.max(0, simulatedMetrics.paymentRegularity * 100)),
+      surfaceClass: 'neu-surface-ochre',
       rating:
         simulatedMetrics.paymentRegularity >= 0.9
           ? 'Strong'
@@ -110,11 +113,11 @@ export default function YourDataPage() {
           : 'Needs Attention',
       ratingColor:
         simulatedMetrics.paymentRegularity >= 0.9
-          ? 'text-[#C58B32] bg-[#F0E6D2] border-[#C58B32]/35'
+          ? 'text-[#B87D28] bg-[#EAE4D7] border-[#B87D28]/35'
           : simulatedMetrics.paymentRegularity >= 0.75
-          ? 'text-[#4F7A65] bg-[#DCE6DF] border-[#4F7A65]/35'
-          : 'text-[#C46D4E] bg-[#EFE0DA] border-[#C46D4E]/35',
-      colorHex: '#C58B32', // Warm Ochre
+          ? 'text-[#3F6F58] bg-[#DFE5DF] border-[#3F6F58]/35'
+          : 'text-[#B85D40] bg-[#EAE0DC] border-[#B85D40]/35',
+      colorHex: '#B87D28', // Warm Ochre
       icon: Sparkles,
       explanation:
         'Active digital deposit months with zero non-earning calendar gaps prove ongoing operational solvency.',
@@ -124,6 +127,7 @@ export default function YourDataPage() {
       title: 'Savings Cushion',
       value: `${simulatedMetrics.liquidityBuffer.toFixed(1)} months`,
       percentage: Math.min(100, Math.max(0, (simulatedMetrics.liquidityBuffer / 6.0) * 100)),
+      surfaceClass: 'neu-surface-terracotta',
       rating:
         simulatedMetrics.liquidityBuffer >= 3.0
           ? 'Strong'
@@ -132,11 +136,11 @@ export default function YourDataPage() {
           : 'Needs Attention',
       ratingColor:
         simulatedMetrics.liquidityBuffer >= 3.0
-          ? 'text-[#4F7A65] bg-[#DCE6DF] border-[#4F7A65]/35'
+          ? 'text-[#3F6F58] bg-[#DFE5DF] border-[#3F6F58]/35'
           : simulatedMetrics.liquidityBuffer >= 1.5
-          ? 'text-[#C58B32] bg-[#F0E6D2] border-[#C58B32]/35'
-          : 'text-[#C46D4E] bg-[#EFE0DA] border-[#C46D4E]/35',
-      colorHex: '#C46D4E', // Terracotta
+          ? 'text-[#B87D28] bg-[#EAE4D7] border-[#B87D28]/35'
+          : 'text-[#B85D40] bg-[#EAE0DC] border-[#B85D40]/35',
+      colorHex: '#B85D40', // Warm Terracotta
       icon: IndianRupee,
       explanation:
         'Emergency liquid savings buffer in months protecting your household against unexpected income interruptions.',
@@ -326,15 +330,14 @@ export default function YourDataPage() {
             return (
               <div
                 key={signal.id}
-                className="neu-raised rounded-2xl p-5 sm:p-6 border border-white/70 bg-[#E6E4DF] flex flex-col justify-between gap-4"
+                className={`${signal.surfaceClass} rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4`}
               >
                 {/* Header Row */}
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
                     <div
-                      className="w-8 h-8 rounded-xl neu-inset flex items-center justify-center shrink-0"
+                      className="w-8 h-8 rounded-xl neu-inset flex items-center justify-center shrink-0 bg-white/60"
                       style={{
-                        backgroundColor: `${signal.colorHex}15`,
                         color: signal.colorHex,
                       }}
                     >
@@ -357,9 +360,9 @@ export default function YourDataPage() {
                   </span>
                 </div>
 
-                {/* Progress Bar */}
+                {/* Progress Bar with Debossed Grey Track */}
                 <div className="flex flex-col gap-1.5">
-                  <div className="neu-inset h-2 w-full rounded-full overflow-hidden relative">
+                  <div className="h-2 w-full rounded-full neu-inset relative overflow-hidden bg-[#D4D1CA]">
                     <div
                       className="h-full rounded-full transition-all duration-300"
                       style={{

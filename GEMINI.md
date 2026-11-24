@@ -38,22 +38,33 @@
   * Top bar: Brand logo (left) + `About` icon placed directly beside the `Profile` icon (right).
   * Sticky bottom navigation bar with Neumorphic touch-friendly icon tabs (`Home`, `Loan`, `Your Data`, `Ledger`, `Profile`) with clean icon + short label, adhering to minimum 48px touch target height.
 
-## 6. Warm Earthy Neumorphic Palette (Light Mode Only — Eye-Friendly & Colorful)
+## 6. Warm Earthy Neumorphic Palette & Tonal Surface Hierarchy (Light Mode Only)
 - NEVER add dark mode or dark-mode toggles.
 - NEVER use neon gradients, harsh pure-white `#FFFFFF` canvas backgrounds, or multi-color gradient headings.
-- Canvas & Surface Base: Warm Stone Grey `#E6E4DF`.
-- Raised (Extruded) Shadow: `-6px -6px 14px rgba(255, 254, 250, 0.88), 6px 6px 14px rgba(178, 173, 164, 0.55)`.
-- Inset (Debossed) Shadow: `inset 4px 4px 8px rgba(178, 173, 164, 0.55), inset -4px -4px 8px rgba(255, 254, 250, 0.85)`.
-- Subtle Etched Border: `1px solid rgba(255, 255, 255, 0.55)`.
-- Border Radius: `18px` to `24px` for cards, containers, and pills.
-- Typography Colors:
+
+### A. Tonal Surface Hierarchy (Separating Chrome from Canvas)
+- **Main Page Canvas**: `#E6E4DF` (Warm Stone Grey).
+- **Navbar & Bottom Nav Surface**: `#D9DDD8` (Cool-Warm Sage-Stone tint, slightly deeper than canvas with `backdrop-blur-md` and a crisp bottom/top border `rgba(79, 122, 101, 0.22)` so navigation is unmistakably distinct from the body).
+- **Elevated Card Surfaces**: Keep base `#E6E4DF` for neutral cards, and use subtle, low-saturation tinted Neumorphic card surfaces for key sections:
+  * **Sage Card Tint**: `#DFE5DF` (border `rgba(79, 122, 101, 0.24)`) — Healthy habits, verified uploads, Prime tier
+  * **Slate Blue Card Tint**: `#DEE3E8` (border `rgba(59, 103, 144, 0.24)`) — Primary CTAs, active tabs, income streams
+  * **Warm Ochre Card Tint**: `#EAE4D7` (border `rgba(197, 139, 50, 0.26)`) — Near-prime tier, liquidity runway, warnings
+  * **Soft Terracotta Card Tint**: `#EAE0DC` (border `rgba(196, 109, 78, 0.24)`) — Alerts, debits, improvement areas, High Risk tier
+
+### B. Accent Palette (Rich Yet Eye-Friendly — No Neon, No Pure White)
+- **Primary Brand Slate-Cobalt**: `#2F5D8A` (hover `#244A70`) — Primary CTAs, active pills, links, key brand icons
+- **Deep Sage Green**: `#3F6F58` (soft tint `#DFE5DF`) — Verified credentials, credits, healthy cash flow, Prime tier
+- **Warm Ochre / Amber**: `#B87D28` (soft tint `#EAE4D7`) — Near-prime highlights, survival runway, alert badges
+- **Warm Terracotta**: `#B85D40` (soft tint `#EAE0DC`) — Outflow debits, improvement alerts, High Risk tier
+
+### C. Neumorphic Dual Shadows & Radii
+- **Raised (Extruded) Shadow**: `-6px -6px 14px rgba(255, 254, 250, 0.88), 6px 6px 14px rgba(178, 173, 164, 0.55)` (tuned to match each tinted surface so the 3D relief stays sharp).
+- **Inset (Debossed) Shadow**: `inset 4px 4px 8px rgba(178, 173, 164, 0.55), inset -4px -4px 8px rgba(255, 254, 250, 0.85)`.
+- **Subtle Etched Border**: `1px solid rgba(255, 255, 255, 0.55)` on neutral cards, or matching tinted rgba borders on colored surfaces.
+- **Border Radius**: `18px` to `24px` for cards, containers, and navigation pills.
+- **Typography Colors**:
   * Primary Text: `#1C2026` (High-contrast deep warm charcoal)
   * Secondary Text: `#575D66` (Muted warm slate)
-- Tasteful Earthy Accent Palette (Vibrant, Non-Glaring, Eye-Friendly):
-  * Sage Green: `#4F7A65` (soft tint `#DCE6DF`) — Healthy habits, credits, verified uploads, Prime risk tier
-  * Muted Cobalt / Slate Blue: `#3B6790` (soft tint `#DCE5EE`) — Primary CTAs, active tabs, income, primary actions
-  * Warm Terracotta / Clay: `#C46D4E` (soft tint `#EFE0DA`) — Alerts, debits, improvement areas, High Risk tier
-  * Soft Ochre / Amber: `#C58B32` (soft tint `#F0E6D2`) — Near-prime tier, highlights, liquidity runway
 
 ## 7. Zero-Lag Sliders & 60FPS Performance
 - Font: `Plus Jakarta Sans`.

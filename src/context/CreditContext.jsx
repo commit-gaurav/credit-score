@@ -45,7 +45,7 @@ export function CreditProvider({ children }) {
   });
 
   // 3. Liquid Savings Balance (₹)
-  const [liquidBalance, setLiquidBalance] = useState(() => {
+  const [liquidBalance, _setLiquidBalance] = useState(() => {
     const stored = localStorage.getItem(STORAGE_KEYS.LIQUID_BALANCE);
     return stored ? Number(stored) : 28500;
   });
@@ -77,12 +77,36 @@ export function CreditProvider({ children }) {
     return { ...baselineMetrics };
   });
 
-  // Sync simulated metrics when baseline changes if no manual simulation is active
+  // Unified liquid balance updater that keeps simulatedMetrics & baseline in sync immediately
+  const setLiquidBalance = (val) => {
+    const num = typeof val === 'number' ? val : parseFloat(val);
+    if (!isNaN(num) && num >= 0) {
+      _setLiquidBalance(num);
+      try {
+        localStorage.setItem(STORAGE_KEYS.LIQUID_BALANCE, num.toString());
+      } catch {}
+
+      // Calculate new baseline features with the updated liquid balance
+      const updatedFeatures = extractBehavioralFeatures(transactions, num);
+      setSimulatedMetrics((prev) => {
+        const next = {
+          ...prev,
+          liquidityBuffer: updatedFeatures.liquidityBuffer,
+        };
+        try {
+          localStorage.setItem(STORAGE_KEYS.SIMULATED, JSON.stringify(next));
+        } catch {}
+        return next;
+      });
+    }
+  };
+
+  // Sync simulated metrics when baseline changes (e.g. from fresh upload or transaction ingestion)
   useEffect(() => {
-    setSimulatedMetrics((prev) => {
-      // If user hasn't modified, keep synced with baseline
-      return { ...prev };
-    });
+    setSimulatedMetrics((prev) => ({
+      ...prev,
+      liquidityBuffer: baselineMetrics.liquidityBuffer,
+    }));
   }, [baselineMetrics]);
 
   // Save persistent state changes to localStorage

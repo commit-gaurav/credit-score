@@ -215,19 +215,19 @@ export default function LedgerPage() {
           </div>
         </div>
 
-        {/* Card 2: Total 6-Month Inflows (Sage Green #4F7A65) */}
-        <div className="neu-raised rounded-2xl p-4 sm:p-5 flex flex-col justify-between border border-white/70 bg-[#E6E4DF] relative overflow-hidden">
-          <div className="absolute top-0 left-0 right-0 h-1 bg-[#4F7A65]" />
+        {/* Card 2: Total 6-Month Inflows (Sage Green Surface) */}
+        <div className="neu-surface-sage rounded-2xl p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden">
+          <div className="absolute top-0 left-0 right-0 h-1 bg-[#3F6F58]" />
           <div className="flex items-center justify-between">
             <span className="text-[10px] sm:text-[11px] font-bold text-text-muted uppercase tracking-wider">
               6-Month Inflow Credits
             </span>
-            <div className="w-7 h-7 rounded-lg neu-inset flex items-center justify-center text-[#4F7A65] bg-[#DCE6DF]/60">
-              <ArrowDownLeft className="w-3.5 h-3.5 text-[#4F7A65]" />
+            <div className="w-7 h-7 rounded-lg neu-inset flex items-center justify-center text-[#3F6F58] bg-white/60">
+              <ArrowDownLeft className="w-3.5 h-3.5 text-[#3F6F58]" />
             </div>
           </div>
           <div className="mt-3">
-            <span className="text-xl sm:text-2xl font-black text-[#4F7A65] tabular-nums">
+            <span className="text-xl sm:text-2xl font-black text-[#3F6F58] tabular-nums">
               ₹{summaryMetrics.totalCredits.toLocaleString('en-IN')}
             </span>
             <span className="text-[11px] text-text-muted block mt-0.5">
@@ -236,19 +236,19 @@ export default function LedgerPage() {
           </div>
         </div>
 
-        {/* Card 3: Total 6-Month Outflows (Terracotta #C46D4E) */}
-        <div className="neu-raised rounded-2xl p-4 sm:p-5 flex flex-col justify-between border border-white/70 bg-[#E6E4DF] relative overflow-hidden">
-          <div className="absolute top-0 left-0 right-0 h-1 bg-[#C46D4E]" />
+        {/* Card 3: Total 6-Month Outflows (Terracotta Surface) */}
+        <div className="neu-surface-terracotta rounded-2xl p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden">
+          <div className="absolute top-0 left-0 right-0 h-1 bg-[#B85D40]" />
           <div className="flex items-center justify-between">
             <span className="text-[10px] sm:text-[11px] font-bold text-text-muted uppercase tracking-wider">
               6-Month Outflow Debits
             </span>
-            <div className="w-7 h-7 rounded-lg neu-inset flex items-center justify-center text-[#C46D4E] bg-[#EFE0DA]/60">
-              <ArrowUpRight className="w-3.5 h-3.5 text-[#C46D4E]" />
+            <div className="w-7 h-7 rounded-lg neu-inset flex items-center justify-center text-[#B85D40] bg-white/60">
+              <ArrowUpRight className="w-3.5 h-3.5 text-[#B85D40]" />
             </div>
           </div>
           <div className="mt-3">
-            <span className="text-xl sm:text-2xl font-black text-[#C46D4E] tabular-nums">
+            <span className="text-xl sm:text-2xl font-black text-[#B85D40] tabular-nums">
               ₹{summaryMetrics.totalDebits.toLocaleString('en-IN')}
             </span>
             <span className="text-[11px] text-text-muted block mt-0.5">
@@ -257,21 +257,21 @@ export default function LedgerPage() {
           </div>
         </div>
 
-        {/* Card 4: Net Operating Cash Surplus (Slate Blue #3B6790) */}
-        <div className="neu-raised rounded-2xl p-4 sm:p-5 flex flex-col justify-between border border-white/70 bg-[#E6E4DF] relative overflow-hidden">
-          <div className="absolute top-0 left-0 right-0 h-1 bg-[#3B6790]" />
+        {/* Card 4: Net Operating Cash Surplus (Slate Blue Surface) */}
+        <div className="neu-surface-slate rounded-2xl p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden">
+          <div className="absolute top-0 left-0 right-0 h-1 bg-[#2F5D8A]" />
           <div className="flex items-center justify-between">
             <span className="text-[10px] sm:text-[11px] font-bold text-text-muted uppercase tracking-wider">
               Operating Cash Surplus
             </span>
-            <div className="w-7 h-7 rounded-lg neu-inset flex items-center justify-center text-[#3B6790] bg-[#DCE5EE]/60">
-              <Wallet className="w-3.5 h-3.5 text-[#3B6790]" />
+            <div className="w-7 h-7 rounded-lg neu-inset flex items-center justify-center text-[#2F5D8A] bg-white/60">
+              <Wallet className="w-3.5 h-3.5 text-[#2F5D8A]" />
             </div>
           </div>
           <div className="mt-3">
             <span
               className={`text-xl sm:text-2xl font-black tabular-nums ${
-                summaryMetrics.netSurplus >= 0 ? 'text-[#3B6790]' : 'text-[#C46D4E]'
+                summaryMetrics.netSurplus >= 0 ? 'text-[#2F5D8A]' : 'text-[#B85D40]'
               }`}
             >
               {summaryMetrics.netSurplus >= 0 ? '+' : ''}₹{summaryMetrics.netSurplus.toLocaleString('en-IN')}
@@ -297,22 +297,22 @@ export default function LedgerPage() {
           />
         </div>
 
-        {/* Filter Pills */}
-        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-full neu-inset self-start md:self-auto">
+        {/* Filter Pills with Cohesive Earthy Accent Colors */}
+        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-full neu-inset self-start md:self-auto bg-[#CFD4CE]/60">
           {[
-            { id: 'ALL', label: 'All Records' },
-            { id: 'INCOME', label: 'Periodic Income' },
-            { id: 'BILLS', label: 'Recurring Bills' },
-            { id: 'OTHER', label: 'Other' },
+            { id: 'ALL', label: 'All Records', activeClass: 'bg-[#2F5D8A] text-[#FAF8F5] shadow-xs' },
+            { id: 'INCOME', label: 'Periodic Income', activeClass: 'bg-[#3F6F58] text-[#FAF8F5] shadow-xs' },
+            { id: 'BILLS', label: 'Recurring Bills', activeClass: 'bg-[#B85D40] text-[#FAF8F5] shadow-xs' },
+            { id: 'OTHER', label: 'Other', activeClass: 'bg-[#B87D28] text-[#FAF8F5] shadow-xs' },
           ].map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setCategoryFilter(tab.id)}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
+              className={`px-3 py-1.5 rounded-full text-xs font-black transition-all ${
                 categoryFilter === tab.id
-                  ? 'neu-raised bg-canvas text-accent-blue font-extrabold shadow-xs'
-                  : 'text-text-muted hover:text-text-main'
+                  ? `${tab.activeClass} font-black`
+                  : 'text-[#575D66] hover:text-[#1C2026] hover:bg-white/40 font-bold'
               }`}
             >
               {tab.label}

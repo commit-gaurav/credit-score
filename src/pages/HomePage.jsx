@@ -237,10 +237,8 @@ export default function HomePage() {
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
-                className={`neu-inset rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-3 border border-dashed transition-all cursor-pointer ${
-                  isDragging
-                    ? 'border-accent-blue bg-blue-50/20'
-                    : 'border-black/15 bg-stone-100/40'
+                className={`neu-well-slate rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-3 transition-all cursor-pointer ${
+                  isDragging ? 'border-[#2F5D8A] bg-[#D0D9E2]' : ''
                 }`}
                 onClick={() => fileInputRef.current?.click()}
               >
@@ -252,8 +250,8 @@ export default function HomePage() {
                   className="hidden"
                 />
 
-                <div className="w-12 h-12 rounded-2xl neu-raised flex items-center justify-center text-accent-blue">
-                  <FileText className="w-6 h-6" />
+                <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-[#DEE3E8] border border-[rgba(59,103,144,0.25)] text-[#2F5D8A] shadow-sm">
+                  <FileText className="w-6 h-6 text-[#2F5D8A]" />
                 </div>
 
                 <div>
@@ -269,7 +267,7 @@ export default function HomePage() {
 
                 <button
                   type="button"
-                  className="neu-btn neu-pill px-4 py-2 text-xs font-bold text-accent-blue bg-canvas mt-1 cursor-pointer"
+                  className="neu-btn neu-pill px-4 py-2 text-xs font-bold text-[#2F5D8A] bg-canvas mt-1 cursor-pointer"
                 >
                   {selectedFile ? 'Change File' : 'Browse Files'}
                 </button>
@@ -368,13 +366,13 @@ export default function HomePage() {
         <div className="flex flex-col gap-6 sm:gap-8 w-full">
           {/* TOP ROW: 3-CARD KPI STRIP (PC 3-cols, Phone stacked) */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-            {/* Card 1: Credit Score (Slate Blue Accent) */}
-            <div className="neu-raised rounded-2xl p-5 flex flex-col justify-between gap-3 border border-white/70 relative overflow-hidden">
-              <div className="absolute top-0 left-0 right-0 h-1 bg-[#3B6790]" />
+            {/* Card 1: Credit Score (Slate Blue Tinted Surface) */}
+            <div className="neu-surface-slate rounded-2xl p-5 flex flex-col justify-between gap-3 relative overflow-hidden">
+              <div className="absolute top-0 left-0 right-0 h-1 bg-[#2F5D8A]" />
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl neu-inset flex items-center justify-center text-[#3B6790] bg-[#3B6790]/10 shrink-0">
-                    <CreditCard className="w-4 h-4 text-[#3B6790]" />
+                  <div className="w-8 h-8 rounded-xl neu-inset flex items-center justify-center text-[#2F5D8A] bg-white/60 shrink-0">
+                    <CreditCard className="w-4 h-4 text-[#2F5D8A]" />
                   </div>
                   <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider">
                     Credit Score
@@ -385,19 +383,19 @@ export default function HomePage() {
                   <span
                     className={`neu-pill px-2.5 py-0.5 text-xs font-black flex items-center gap-1 ${
                       scoreDelta > 0
-                        ? 'text-[#4F7A65] bg-[#DCE6DF] border border-[#4F7A65]/40'
-                        : 'text-[#C46D4E] bg-[#EFE0DA] border border-[#C46D4E]/40'
+                        ? 'text-[#3F6F58] bg-[#DFE5DF] border border-[#3F6F58]/40'
+                        : 'text-[#B85D40] bg-[#EAE0DC] border border-[#B85D40]/40'
                     }`}
                   >
                     {scoreDelta > 0 ? (
-                      <TrendingUp className="w-3.5 h-3.5 text-[#4F7A65]" />
+                      <TrendingUp className="w-3.5 h-3.5 text-[#3F6F58]" />
                     ) : (
-                      <TrendingDown className="w-3.5 h-3.5 text-[#C46D4E]" />
+                      <TrendingDown className="w-3.5 h-3.5 text-[#B85D40]" />
                     )}
                     <span>{scoreDelta > 0 ? `+${scoreDelta}` : scoreDelta} pts</span>
                   </span>
                 ) : (
-                  <span className="neu-pill px-2 py-0.5 text-[10px] font-semibold text-text-muted bg-stone-100/50">
+                  <span className="neu-pill px-2 py-0.5 text-[10px] font-semibold text-text-muted bg-white/60">
                     Baseline
                   </span>
                 )}
@@ -418,9 +416,9 @@ export default function HomePage() {
                 </span>
               </div>
 
-              {/* Progress Bar Gauge */}
+              {/* Progress Bar Gauge with Debossed Grey Track */}
               <div className="mt-1">
-                <div className="neu-inset h-2 w-full rounded-full overflow-hidden relative">
+                <div className="h-2 w-full rounded-full neu-inset relative overflow-hidden bg-[#D4D1CA]">
                   <div
                     className={`h-full rounded-full transition-all duration-150 ${getGaugeColor(riskTier)}`}
                     style={{ width: `${gaugePercent}%` }}
@@ -435,19 +433,19 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Card 2: Loan Eligibility & Pre-Approved Limit (Sage Green Accent) */}
-            <div className="neu-raised rounded-2xl p-5 flex flex-col justify-between gap-3 border border-white/70 relative overflow-hidden">
-              <div className="absolute top-0 left-0 right-0 h-1 bg-[#4F7A65]" />
+            {/* Card 2: Loan Eligibility & Pre-Approved Limit (Sage Green Tinted Surface) */}
+            <div className="neu-surface-sage rounded-2xl p-5 flex flex-col justify-between gap-3 relative overflow-hidden">
+              <div className="absolute top-0 left-0 right-0 h-1 bg-[#3F6F58]" />
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl neu-inset flex items-center justify-center text-[#4F7A65] bg-[#4F7A65]/10 shrink-0">
-                    <IndianRupee className="w-4 h-4 text-[#4F7A65]" />
+                  <div className="w-8 h-8 rounded-xl neu-inset flex items-center justify-center text-[#3F6F58] bg-white/60 shrink-0">
+                    <IndianRupee className="w-4 h-4 text-[#3F6F58]" />
                   </div>
                   <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider">
                     Loan Eligibility & Limit
                   </span>
                 </div>
-                <span className="neu-pill px-2.5 py-0.5 text-[10px] font-bold text-[#4F7A65] bg-[#DCE6DF] border border-[#4F7A65]/30">
+                <span className="neu-pill px-2.5 py-0.5 text-[10px] font-bold text-[#3F6F58] bg-[#DFE5DF] border border-[#3F6F58]/30">
                   Instant Facility
                 </span>
               </div>
@@ -469,19 +467,19 @@ export default function HomePage() {
               </p>
             </div>
 
-            {/* Card 3: Repayment Probability (Warm Ochre Accent) */}
-            <div className="neu-raised rounded-2xl p-5 flex flex-col justify-between gap-3 border border-white/70 relative overflow-hidden">
-              <div className="absolute top-0 left-0 right-0 h-1 bg-[#C58B32]" />
+            {/* Card 3: Repayment Probability (Warm Ochre Tinted Surface) */}
+            <div className="neu-surface-ochre rounded-2xl p-5 flex flex-col justify-between gap-3 relative overflow-hidden">
+              <div className="absolute top-0 left-0 right-0 h-1 bg-[#B87D28]" />
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl neu-inset flex items-center justify-center text-[#C58B32] bg-[#C58B32]/10 shrink-0">
-                    <Activity className="w-4 h-4 text-[#C58B32]" />
+                  <div className="w-8 h-8 rounded-xl neu-inset flex items-center justify-center text-[#B87D28] bg-white/60 shrink-0">
+                    <Activity className="w-4 h-4 text-[#B87D28]" />
                   </div>
                   <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider">
                     Repayment Probability
                   </span>
                 </div>
-                <span className="neu-pill px-2.5 py-0.5 text-[10px] font-bold text-[#C58B32] bg-[#F0E6D2] border border-[#C58B32]/30">
+                <span className="neu-pill px-2.5 py-0.5 text-[10px] font-bold text-[#B87D28] bg-[#EAE4D7] border border-[#B87D28]/30">
                   Calibrated Sigmoid
                 </span>
               </div>
@@ -535,30 +533,24 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* Pre-Approved Terms Box */}
+              {/* Pre-Approved Terms Concise Summary Box (Full breakdown on /loan) */}
               <div className="neu-inset rounded-2xl p-4 sm:p-5 flex flex-col gap-3 bg-stone-100/40">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-text-muted">Pre-Approved Micro-Line</span>
-                  <span className="font-black text-text-main text-sm tabular-nums">
+                  <span className="text-text-muted">Eligible Credit Facility</span>
+                  <span className="font-black text-text-main text-base tabular-nums">
                     ₹{microLine.toLocaleString('en-IN')}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-text-muted">Indicative Interest Rate</span>
-                  <span className="font-extrabold text-text-main tabular-nums">
-                    {eligibility.interest}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-text-muted">Repayment Tenure</span>
-                  <span className="font-extrabold text-text-main">
-                    12–24 Months (Flexible EMI)
+                  <span className="text-text-muted">Institutional Status</span>
+                  <span className="font-bold text-[#4F7A65] bg-[#DCE6DF] neu-pill px-2.5 py-0.5 text-[11px] border border-[#4F7A65]/30">
+                    {decision.badge}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-text-muted">Disbursal Channel</span>
                   <span className="font-bold text-accent-blue">
-                    Instant 24x7 UPI Disbursal
+                    Instant 24x7 UPI Direct
                   </span>
                 </div>
               </div>

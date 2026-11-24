@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useCredit } from '../context/CreditContext';
 import { useNavigate, NavLink } from 'react-router-dom';
@@ -61,6 +61,11 @@ export default function ProfilePage() {
   // Liquid Balance Form States
   const [liquidInput, setLiquidInput] = useState(liquidBalance.toString());
   const [liquidSavedToast, setLiquidSavedToast] = useState(false);
+
+  // Sync liquidInput with context liquidBalance whenever it changes
+  useEffect(() => {
+    setLiquidInput(liquidBalance.toString());
+  }, [liquidBalance]);
 
   // Passbook & Purge States
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
@@ -202,10 +207,13 @@ export default function ProfilePage() {
         {/* LEFT COLUMN: USER IDENTITY CARD (lg:col-span-4)                           */}
         {/* ========================================================================= */}
         <div className="lg:col-span-4 flex flex-col gap-6">
-          <div className="neu-raised rounded-2xl sm:rounded-[24px] p-6 sm:p-7 border border-white/70 bg-[#E6E4DF] flex flex-col items-center text-center gap-5">
+          <div className="neu-raised rounded-2xl sm:rounded-[24px] p-6 sm:p-7 border border-white/70 bg-[#E6E4DF] flex flex-col items-center text-center gap-5 relative overflow-hidden">
+            {/* Subtle Slate-Sage Header Banner behind Avatar */}
+            <div className="absolute top-0 inset-x-0 h-16 bg-gradient-to-r from-[#DEE3E8] via-[#DFE5DF] to-[#DEE3E8] border-b border-[rgba(79,122,101,0.22)]" />
+
             {/* Avatar */}
-            <div className="relative">
-              <div className="w-24 h-24 rounded-full neu-inset p-1.5 flex items-center justify-center shadow-inner">
+            <div className="relative mt-2 z-10">
+              <div className="w-24 h-24 rounded-full neu-inset p-1.5 flex items-center justify-center shadow-inner bg-white/40">
                 {user?.picture ? (
                   <img
                     src={user.picture}
@@ -213,13 +221,13 @@ export default function ProfilePage() {
                     className="w-full h-full rounded-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full rounded-full bg-canvas flex items-center justify-center text-accent-blue font-black text-2xl tracking-wider neu-raised">
+                  <div className="w-full h-full rounded-full bg-canvas flex items-center justify-center text-[#2F5D8A] font-black text-2xl tracking-wider neu-raised">
                     {initials}
                   </div>
                 )}
               </div>
               <span
-                className="absolute bottom-1 right-1 w-6 h-6 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center text-white"
+                className="absolute bottom-1 right-1 w-6 h-6 rounded-full bg-[#3F6F58] border-2 border-white flex items-center justify-center text-white shadow-xs"
                 title="Verified Session"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
@@ -227,7 +235,7 @@ export default function ProfilePage() {
             </div>
 
             {/* Name & Primary Badges */}
-            <div className="w-full">
+            <div className="w-full z-10">
               <h2 className="text-lg sm:text-xl font-black text-text-main tracking-tight">
                 {applicantName}
               </h2>
@@ -236,9 +244,9 @@ export default function ProfilePage() {
               </p>
 
               <div className="flex flex-wrap items-center justify-center gap-2 mt-3">
-                <span className="neu-pill px-3 py-1 text-[10px] font-bold text-accent-blue bg-blue-50/70 border border-blue-200/50 flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3 text-accent-blue" />
-                  <span>{user?.sub ? 'Signed in with Google' : 'Signed in with Email'}</span>
+                <span className="neu-pill px-3 py-1 text-[10px] font-black text-[#3F6F58] bg-[#DFE5DF] border border-[#3F6F58]/35 flex items-center gap-1 shadow-xs">
+                  <ShieldCheck className="w-3 h-3 text-[#3F6F58]" />
+                  <span>{user?.sub ? 'Google Verified' : 'Email Verified'}</span>
                 </span>
 
                 <span className="neu-pill px-3 py-1 text-[10px] font-semibold text-text-muted bg-white/70 border border-black/5 flex items-center gap-1">
@@ -503,6 +511,45 @@ export default function ProfilePage() {
             <p className="text-xs text-text-muted leading-relaxed">
               Your verified liquid savings balance is divided by your monthly essential outflow burn rate to calculate your <strong>Emergency Liquidity Buffer</strong> runway in months. Each month of emergency buffer strengthens your cash-flow resilience and directly elevates your credit score.
             </p>
+
+            {/* Live Buffer & Runway Metrics Strip */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="p-3 rounded-xl neu-inset bg-stone-100/50 border border-white/50">
+                <span className="text-[10px] font-bold text-text-muted uppercase block">
+                  Current Cash Runway
+                </span>
+                <span className="text-base sm:text-lg font-black text-[#B85D40] block mt-0.5 tabular-nums">
+                  {simulatedMetrics.liquidityBuffer.toFixed(1)} Months
+                </span>
+                <span className="text-[10px] text-text-muted block mt-0.5">
+                  Survival reserve buffer
+                </span>
+              </div>
+
+              <div className="p-3 rounded-xl neu-inset bg-stone-100/50 border border-white/50">
+                <span className="text-[10px] font-bold text-text-muted uppercase block">
+                  Calculated Score Impact
+                </span>
+                <span className="text-base sm:text-lg font-black text-[#2F5D8A] block mt-0.5 tabular-nums">
+                  {score} / 900
+                </span>
+                <span className="text-[10px] text-text-muted block mt-0.5">
+                  Live credit standing
+                </span>
+              </div>
+
+              <div className="p-3 rounded-xl neu-inset bg-stone-100/50 border border-white/50">
+                <span className="text-[10px] font-bold text-text-muted uppercase block">
+                  Pre-Approved Limit
+                </span>
+                <span className="text-base sm:text-lg font-black text-[#3F6F58] block mt-0.5 tabular-nums">
+                  ₹{microLine.toLocaleString('en-IN')}
+                </span>
+                <span className="text-[10px] text-text-muted block mt-0.5">
+                  Instant borrowing capacity
+                </span>
+              </div>
+            </div>
 
             <form onSubmit={handleSaveLiquidBalance} className="flex flex-col gap-3">
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">

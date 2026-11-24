@@ -130,11 +130,11 @@ export default function LoanPage() {
       {/* =========================================================================
           SECTION 1: YOUR CURRENT LOAN ELIGIBILITY & TERMS
          ========================================================================= */}
-      <div className="neu-raised rounded-2xl sm:rounded-[26px] p-6 sm:p-8 border border-white/70 bg-[#E6E4DF] flex flex-col gap-6 shadow-md">
+      <div className="neu-surface-sage rounded-2xl sm:rounded-[26px] p-6 sm:p-8 flex flex-col gap-6 shadow-md">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/5 pb-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl neu-inset flex items-center justify-center text-accent-blue">
-              <ShieldCheck className="w-5 h-5 text-accent-blue" />
+            <div className="w-9 h-9 rounded-xl neu-inset flex items-center justify-center text-[#3F6F58] bg-white/60">
+              <ShieldCheck className="w-5 h-5 text-[#3F6F58]" />
             </div>
             <div>
               <h2 className="text-base sm:text-lg font-black text-text-main">
@@ -168,7 +168,7 @@ export default function LoanPage() {
               <RollingNumber
                 value={microLine}
                 format={(v) => Math.round(v).toLocaleString('en-IN')}
-                className="text-xl sm:text-2xl font-black text-[#3B6790]"
+                className="text-xl sm:text-2xl font-black text-[#2F5D8A]"
               />
             </div>
             <span className="text-[10px] text-text-muted mt-1 block">
@@ -184,10 +184,10 @@ export default function LoanPage() {
             <span
               className={`text-sm sm:text-base font-black mt-2 block truncate ${
                 score >= 810
-                  ? 'text-[#4F7A65]'
+                  ? 'text-[#3F6F58]'
                   : score >= 720
-                  ? 'text-[#C58B32]'
-                  : 'text-[#C46D4E]'
+                  ? 'text-[#B87D28]'
+                  : 'text-[#B85D40]'
               }`}
             >
               {score >= 810
@@ -219,10 +219,10 @@ export default function LoanPage() {
             <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">
               Processing Charges
             </span>
-            <span className="text-xl sm:text-2xl font-black text-[#4F7A65] mt-2 block tabular-nums">
-              ₹0 <span className="text-xs font-bold text-[#4F7A65]">(Nil)</span>
+            <span className="text-xl sm:text-2xl font-black text-[#3F6F58] mt-2 block tabular-nums">
+              ₹0 <span className="text-xs font-bold text-[#3F6F58]">(Nil)</span>
             </span>
-            <span className="text-[10px] text-[#4F7A65] font-semibold mt-1 block">
+            <span className="text-[10px] text-[#3F6F58] font-semibold mt-1 block">
               100% On-Device Verified
             </span>
           </div>
@@ -240,7 +240,7 @@ export default function LoanPage() {
               </span>
             </div>
 
-            {/* Tenure Selector Pills */}
+            {/* Tenure Selector Pills with Slate-Cobalt Active Fill */}
             <div className="flex items-center gap-1.5 p-1 rounded-full neu-inset bg-stone-100/80 self-start sm:self-auto">
               {[6, 12, 18, 24].map((tenure) => (
                 <button
@@ -249,7 +249,7 @@ export default function LoanPage() {
                   onClick={() => setSelectedTenure(tenure)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all ${
                     selectedTenure === tenure
-                      ? 'neu-raised bg-canvas text-accent-blue font-black shadow-xs'
+                      ? 'bg-[#2F5D8A] text-[#FAF8F5] font-black shadow-[2px_3px_8px_rgba(47,93,138,0.35)]'
                       : 'text-text-muted hover:text-text-main'
                   }`}
                 >
@@ -355,11 +355,11 @@ export default function LoanPage() {
       {/* =========================================================================
           SECTION 2: TARGET LOAN GOAL PLANNER
          ========================================================================= */}
-      <div className="neu-raised rounded-2xl sm:rounded-[26px] p-6 sm:p-8 border border-white/70 bg-[#E6E4DF] flex flex-col gap-6 shadow-md">
+      <div className="neu-surface-slate rounded-2xl sm:rounded-[26px] p-6 sm:p-8 flex flex-col gap-6 shadow-md">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/5 pb-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl neu-inset flex items-center justify-center text-accent-blue">
-              <Sparkles className="w-5 h-5 text-accent-blue" />
+            <div className="w-9 h-9 rounded-xl neu-inset flex items-center justify-center text-[#2F5D8A] bg-white/60">
+              <Sparkles className="w-5 h-5 text-[#2F5D8A]" />
             </div>
             <div>
               <h2 className="text-base sm:text-lg font-black text-text-main">
@@ -371,7 +371,7 @@ export default function LoanPage() {
             </div>
           </div>
 
-          <span className="neu-pill px-3 py-1 text-xs font-bold text-accent-blue bg-blue-50/70 border border-blue-200/50 self-start sm:self-auto">
+          <span className="neu-pill px-3 py-1 text-xs font-bold text-[#2F5D8A] bg-blue-50/70 border border-blue-200/50 self-start sm:self-auto">
             Goal Planner Mode
           </span>
         </div>
@@ -390,20 +390,20 @@ export default function LoanPage() {
 
             {/* Prominent Numeric Readout (NO duplicate floating thumb bubble per GEMINI.md Rule 9) */}
             <div className="flex items-baseline gap-1 self-start sm:self-auto">
-              <span className="text-lg font-black text-[#3B6790]">₹</span>
+              <span className="text-lg font-black text-[#2F5D8A]">₹</span>
               <RollingNumber
                 value={targetAmount}
                 format={(v) => Math.round(v).toLocaleString('en-IN')}
-                className="text-3xl sm:text-4xl font-black text-[#3B6790]"
+                className="text-3xl sm:text-4xl font-black text-[#2F5D8A]"
               />
             </div>
           </div>
 
           {/* Neumorphic 60fps Slider Track */}
           <div className="relative w-full h-8 flex items-center select-none touch-none mt-1">
-            <div className="h-2.5 w-full rounded-full neu-inset relative overflow-hidden pointer-events-none">
+            <div className="h-2.5 w-full rounded-full neu-inset relative overflow-hidden pointer-events-none bg-[#D4D1CA]">
               <div
-                className="absolute left-0 top-0 bottom-0 rounded-full bg-[#3B6790]"
+                className="absolute left-0 top-0 bottom-0 rounded-full bg-[#2F5D8A]"
                 style={{
                   width: `${goalSliderPct}%`,
                   willChange: 'width',
@@ -437,7 +437,7 @@ export default function LoanPage() {
                 willChange: 'left, transform',
               }}
             >
-              <div className="w-2.5 h-2.5 rounded-full bg-[#3B6790]" />
+              <div className="w-2.5 h-2.5 rounded-full bg-[#2F5D8A]" />
             </div>
           </div>
 
@@ -478,7 +478,7 @@ export default function LoanPage() {
               <RollingNumber
                 value={targetLoanInfo.requiredScore}
                 format={(v) => Math.round(v).toString()}
-                className="text-2xl sm:text-3xl font-black text-[#3B6790]"
+                className="text-2xl sm:text-3xl font-black text-[#2F5D8A]"
               />
               <span className="text-xs font-bold text-text-muted">/ 900</span>
             </div>
@@ -494,11 +494,11 @@ export default function LoanPage() {
             </span>
             <div className="mt-1 flex items-baseline gap-1">
               {roadmap.alreadyEligible ? (
-                <span className="text-xl sm:text-2xl font-black text-[#4F7A65]">
+                <span className="text-xl sm:text-2xl font-black text-[#3F6F58]">
                   0 pts — You Qualify!
                 </span>
               ) : (
-                <span className="text-xl sm:text-2xl font-black text-[#C58B32]">
+                <span className="text-xl sm:text-2xl font-black text-[#B87D28]">
                   +{roadmap.scoreGap} pts needed
                 </span>
               )}

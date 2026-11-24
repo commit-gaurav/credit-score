@@ -12,49 +12,49 @@ import {
   IndianRupee,
 } from 'lucide-react';
 
-// Earthy Accent Palette configuration for the 4 behavioral pillars
+// Rich Warm Earthy Accent Palette for the 4 behavioral pillars
 const FEATURE_THEMES = {
   incomeStability: {
     name: 'Income Flow Stability',
-    colorHex: '#3B6790', // Slate Blue
-    accentText: 'text-[#3B6790]',
-    accentBg: 'bg-[#3B6790]',
-    washBg: 'bg-[rgba(59,103,144,0.12)]',
-    tintBg: 'bg-[#DCE5EE]',
-    borderColor: 'border-[#3B6790]/35',
+    colorHex: '#2F5D8A', // Slate-Cobalt
+    accentText: 'text-[#2F5D8A]',
+    accentBg: 'bg-[#2F5D8A]',
+    washBg: 'bg-[#DEE3E8]',
+    tintBg: 'bg-[#DEE3E8]',
+    borderColor: 'border-[#2F5D8A]/30',
     icon: TrendingUp,
     impactBadge: 'High Impact',
   },
   billConsistency: {
     name: 'Bill Payment Consistency',
-    colorHex: '#4F7A65', // Sage Green
-    accentText: 'text-[#4F7A65]',
-    accentBg: 'bg-[#4F7A65]',
-    washBg: 'bg-[rgba(79,122,101,0.12)]',
-    tintBg: 'bg-[#DCE6DF]',
-    borderColor: 'border-[#4F7A65]/35',
+    colorHex: '#3F6F58', // Deep Sage Green
+    accentText: 'text-[#3F6F58]',
+    accentBg: 'bg-[#3F6F58]',
+    washBg: 'bg-[#DFE5DF]',
+    tintBg: 'bg-[#DFE5DF]',
+    borderColor: 'border-[#3F6F58]/30',
     icon: ShieldCheck,
     impactBadge: 'Highest Impact',
   },
   paymentRegularity: {
     name: 'Payment Regularity',
-    colorHex: '#C58B32', // Warm Ochre
-    accentText: 'text-[#C58B32]',
-    accentBg: 'bg-[#C58B32]',
-    washBg: 'bg-[rgba(197,139,50,0.12)]',
-    tintBg: 'bg-[#F0E6D2]',
-    borderColor: 'border-[#C58B32]/35',
+    colorHex: '#B87D28', // Warm Ochre
+    accentText: 'text-[#B87D28]',
+    accentBg: 'bg-[#B87D28]',
+    washBg: 'bg-[#EAE4D7]',
+    tintBg: 'bg-[#EAE4D7]',
+    borderColor: 'border-[#B87D28]/30',
     icon: Sparkles,
     impactBadge: 'Steady Habit',
   },
   liquidityBuffer: {
     name: 'Emergency Liquidity Buffer',
-    colorHex: '#C46D4E', // Terracotta
-    accentText: 'text-[#C46D4E]',
-    accentBg: 'bg-[#C46D4E]',
-    washBg: 'bg-[rgba(196,109,78,0.12)]',
-    tintBg: 'bg-[#EFE0DA]',
-    borderColor: 'border-[#C46D4E]/35',
+    colorHex: '#B85D40', // Warm Terracotta
+    accentText: 'text-[#B85D40]',
+    accentBg: 'bg-[#B85D40]',
+    washBg: 'bg-[#EAE0DC]',
+    tintBg: 'bg-[#EAE0DC]',
+    borderColor: 'border-[#B85D40]/30',
     icon: IndianRupee,
     impactBadge: 'Safety Runway',
   },
@@ -163,20 +163,10 @@ const SingleSliderCard = memo(function SingleSliderCard({
         </div>
       </div>
 
-      {/* Custom Neumorphic Slider Track with Floating Readout & Zero-Lag Performance */}
+      {/* Custom Neumorphic Slider Track with Zero-Lag Performance (No duplicate floating bubble) */}
       <div className="relative w-full h-8 flex items-center select-none touch-none">
-        {/* Floating Live Readout Pill Directly Above Thumb Knob */}
-        <div
-          className={`absolute -top-6 -translate-x-1/2 neu-pill px-2 py-0.5 text-[10px] font-black ${theme.tintBg} ${theme.accentText} border ${theme.borderColor} shadow-md pointer-events-none transition-all duration-100 z-30 ${
-            isDragging ? 'opacity-100 scale-105 -translate-y-1' : 'opacity-0 scale-90 sm:group-hover:opacity-100'
-          }`}
-          style={{ left: `${pct}%` }}
-        >
-          {formattedActiveVal}
-        </div>
-
-        {/* Debossed Inset Trough */}
-        <div className="h-2.5 w-full rounded-full neu-inset relative overflow-hidden pointer-events-none">
+        {/* Debossed Grey Inset Trough (#D4D1CA) so active fill pops cleanly */}
+        <div className="h-2.5 w-full rounded-full neu-inset relative overflow-hidden pointer-events-none bg-[#D4D1CA]">
           {/* Distinct Earthy Active Fill Bar (Zero CSS transitions while dragging = Zero lag) */}
           <div
             className="absolute left-0 top-0 bottom-0 rounded-full"

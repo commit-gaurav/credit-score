@@ -238,39 +238,6 @@ export function generateBankAppealHtml({
       font-weight: 600;
     }
     
-    .print-actions {
-      display: flex;
-      justify-content: center;
-      gap: 16px;
-      margin-top: 32px;
-      padding-top: 24px;
-      border-top: 1px solid #E2E8F0;
-    }
-    
-    .btn {
-      padding: 10px 22px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-    
-    .btn-primary {
-      background: #2563EB;
-      color: #FFFFFF;
-      border: none;
-    }
-    
-    .btn-secondary {
-      background: #FFFFFF;
-      color: #334155;
-      border: 1px solid #CBD5E1;
-    }
-    
     @media print {
       body {
         background: #FFFFFF;
@@ -281,9 +248,6 @@ export function generateBankAppealHtml({
         box-shadow: none;
         padding: 0;
         max-width: 100%;
-      }
-      .print-actions {
-        display: none !important;
       }
     }
   </style>
@@ -405,16 +369,6 @@ export function generateBankAppealHtml({
         </tr>`).join('')}
       </tbody>
     </table>
-
-    <!-- Print Action Buttons (Hidden on Print) -->
-    <div class="print-actions">
-      <button onclick="window.print()" class="btn btn-primary">
-        🖨️ Print Memorandum / Save as PDF
-      </button>
-      <button onclick="window.close()" class="btn btn-secondary">
-        Close Window
-      </button>
-    </div>
   </div>
 </body>
 </html>`;
