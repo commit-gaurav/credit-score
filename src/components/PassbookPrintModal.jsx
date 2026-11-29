@@ -21,12 +21,19 @@ export default function PassbookPrintModal({
   const { simulatedData, simulatedMetrics, transactions, selectedAccount } = useCredit();
 
   const applicantName = propApplicantName || user?.name || 'Verified Applicant';
-  const { score, probability, riskTier, microLine } = simulatedData;
+  const {
+    score = 0,
+    probability = 0,
+    riskTier = 'High-Risk',
+    microLine = 0,
+  } = simulatedData || {};
+  const safeTransactions = Array.isArray(transactions) ? transactions : [];
   const interestRate = score >= 810 ? '10.5% p.a.' : score >= 720 ? '13.5% p.a.' : '18.0% p.a.';
+  const tenure = '12–24 Months';
 
   const summary = useMemo(
-    () => computePassbookSummary({ transactions, metrics: simulatedMetrics }),
-    [transactions, simulatedMetrics]
+    () => computePassbookSummary({ transactions: safeTransactions, metrics: simulatedMetrics }),
+    [safeTransactions, simulatedMetrics]
   );
 
   const currentDate = useMemo(
@@ -56,9 +63,9 @@ export default function PassbookPrintModal({
       riskTier,
       microLine,
       interestRate,
-      tenure: '12–24 Months',
+      tenure,
       metrics: simulatedMetrics,
-      transactions,
+      transactions: safeTransactions,
     });
   };
 
@@ -175,11 +182,11 @@ export default function PassbookPrintModal({
           {/* Section 2: Recent Transaction Annexure */}
           <div className="flex flex-col gap-2">
             <h5 className="text-xs sm:text-sm font-black text-[#1C2026] border-b border-[#E2E6EC] pb-1.5">
-              2. Verified Transaction Annexure ({Math.min(transactions.length, 8)} Recent Entries)
+              2. Verified Transaction Annexure ({Math.min(safeTransactions.length, 8)} Recent Entries)
             </h5>
             <div className="divide-y divide-[#EEF1F4] border border-[#E2E6EC] rounded-lg overflow-hidden text-[11px]">
-              {transactions.slice(0, 8).map((tx, idx) => {
-                const isCredit = tx.type === 'Credit' || tx.type === 'credit';
+              {safeTransactions.slice(0, 8).map((tx, idx) => {
+                const isCredit = String(tx?.type || '').toLowerCase() === 'credit';
                 return (
                   <div
                     key={tx.id || idx}

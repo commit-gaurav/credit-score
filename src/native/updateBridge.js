@@ -3,8 +3,8 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 const AppUpdater = registerPlugin('AppUpdater');
 
 // Matches the installed version in package.json / android build
-export const CURRENT_APP_VERSION = '2.0.3';
-export const CURRENT_VERSION_CODE = 4;
+export const CURRENT_APP_VERSION = '2.0.4';
+export const CURRENT_VERSION_CODE = 5;
 
 // Public GitHub Releases endpoint for AltScore AI
 const GITHUB_REPO = 'commit-gaurav/credit-score';
