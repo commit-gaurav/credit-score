@@ -85,14 +85,14 @@ const SingleSliderCard = memo(function SingleSliderCard({
   return (
     <div className="neu-inset-sm rounded-2xl p-4 flex flex-col justify-between gap-3 border border-white/40 bg-[#E6E4DF]/70 transition-all hover:border-white/60 group">
       {/* Metric Label & Distinct Soft-Tinted Icon Badge */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0 flex-1">
           <div
             className={`w-7 h-7 rounded-lg neu-inset flex items-center justify-center ${theme.washBg} ${theme.accentText} shrink-0`}
           >
             <Icon className="w-3.5 h-3.5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <span className="text-xs sm:text-sm font-extrabold text-text-main block leading-tight">
               {meta.shortName}
             </span>
@@ -103,7 +103,7 @@ const SingleSliderCard = memo(function SingleSliderCard({
         </div>
 
         <span
-          className={`neu-pill px-2 py-0.5 text-[10px] font-extrabold ${theme.tintBg} ${theme.accentText} border ${theme.borderColor} shrink-0`}
+          className={`neu-pill px-2.5 py-1 text-[10px] font-extrabold ${theme.tintBg} ${theme.accentText} border ${theme.borderColor} whitespace-nowrap shrink-0`}
         >
           {theme.impactBadge}
         </span>
@@ -163,8 +163,8 @@ const SingleSliderCard = memo(function SingleSliderCard({
         </div>
       </div>
 
-      {/* Custom Neumorphic Slider Track with Zero-Lag Performance (No duplicate floating bubble) */}
-      <div className="relative w-full h-8 flex items-center select-none touch-none">
+      {/* Custom Neumorphic Slider Track with Zero-Lag Performance (48px mobile touch height) */}
+      <div className="relative w-full h-12 flex items-center select-none touch-none">
         {/* Debossed Grey Inset Trough (#D4D1CA) so active fill pops cleanly */}
         <div className="h-2.5 w-full rounded-full neu-inset relative overflow-hidden pointer-events-none bg-[#D4D1CA]">
           {/* Distinct Earthy Active Fill Bar (Zero CSS transitions while dragging = Zero lag) */}
@@ -197,7 +197,7 @@ const SingleSliderCard = memo(function SingleSliderCard({
           />
         </div>
 
-        {/* Invisible Native Input with touch-none for 100% Zero-Lag Touch Handling */}
+        {/* Native Range Input (single onChange handler prevents duplicate per-tick re-renders) */}
         <input
           type="range"
           min={meta.min}
@@ -208,7 +208,6 @@ const SingleSliderCard = memo(function SingleSliderCard({
           onPointerUp={() => setIsDragging(false)}
           onPointerCancel={() => setIsDragging(false)}
           onBlur={() => setIsDragging(false)}
-          onInput={(e) => onUpdate(metricKey, parseFloat(e.target.value))}
           onChange={(e) => onUpdate(metricKey, parseFloat(e.target.value))}
           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20 touch-none"
           aria-label={meta.name}
@@ -289,7 +288,7 @@ export default function WhatIfCoach() {
           type="button"
           onClick={resetToBaseline}
           disabled={!deltas.hasChanged}
-          className={`neu-btn neu-pill px-4 py-2 text-xs font-extrabold flex items-center justify-center gap-2 transition-all self-start sm:self-auto ${
+          className={`neu-btn neu-pill min-h-[44px] w-full sm:w-auto px-4 py-2 text-xs font-extrabold flex items-center justify-center gap-2 transition-all shrink-0 ${
             deltas.hasChanged
               ? 'text-[#3B6790] cursor-pointer hover:border-[#3B6790]/40 bg-canvas'
               : 'text-text-muted/50 opacity-60 cursor-not-allowed bg-canvas'

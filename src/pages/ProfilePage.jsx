@@ -5,6 +5,7 @@ import { useNavigate, NavLink } from 'react-router-dom';
 import PassbookPrintModal from '../components/PassbookPrintModal';
 import { generateBankAppealHtml, downloadPassbookFile } from '../utils/passbookExport';
 import { generateUserReportPDF } from '../utils/pdfGenerators';
+import { isAppTarget } from '../native/platform';
 import {
   User,
   Mail,
@@ -170,19 +171,19 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="flex flex-col gap-6 sm:gap-8 w-full max-w-7xl mx-auto select-none pb-24 md:pb-12">
+    <div className="flex flex-col gap-6 sm:gap-8 w-full max-w-7xl mx-auto select-none pb-28 md:pb-12">
       {/* Page Header */}
       <div className="neu-raised rounded-2xl sm:rounded-[24px] p-5 sm:p-7 border border-white/70 bg-[#E6E4DF] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
+        <div className="flex items-start sm:items-center gap-3.5 min-w-0">
           <div className="w-12 h-12 rounded-2xl neu-inset flex items-center justify-center text-accent-blue shrink-0">
             <User className="w-6 h-6 text-accent-blue" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-lg sm:text-xl md:text-2xl font-black text-text-main tracking-tight">
                 Profile & Financial Settings
               </h1>
-              <span className="neu-pill px-2.5 py-0.5 text-[10px] font-bold text-accent-blue bg-blue-50/70 border border-blue-200/50">
+              <span className="neu-pill px-3 py-1 text-[10px] font-bold text-accent-blue bg-blue-50/70 border border-blue-200/50 whitespace-nowrap shrink-0">
                 100% On-Device
               </span>
             </div>
@@ -192,12 +193,13 @@ export default function ProfilePage() {
           </div>
         </div>
 
+        {/* On Android App, Profile is drilled down from /settings; on Website it returns to / */}
         <NavLink
-          to="/"
-          className="neu-btn neu-pill px-4 py-2 text-xs font-bold text-text-main flex items-center gap-1.5 self-start sm:self-auto bg-canvas"
+          to={isAppTarget() ? '/settings' : '/'}
+          className="neu-btn neu-pill px-4 py-2.5 min-h-[44px] text-xs font-bold text-text-main flex items-center justify-center gap-1.5 w-full sm:w-auto shrink-0 bg-canvas"
         >
-          <ArrowLeft className="w-3.5 h-3.5 text-accent-blue" />
-          <span>Back to Home</span>
+          <ArrowLeft className="w-3.5 h-3.5 text-accent-blue shrink-0" />
+          <span>{isAppTarget() ? 'Back to Settings' : 'Back to Home'}</span>
         </NavLink>
       </div>
 
@@ -240,18 +242,18 @@ export default function ProfilePage() {
                 {applicantName}
               </h2>
               <p className="text-xs text-text-muted mt-0.5 truncate max-w-[280px] mx-auto">
-                {user?.email || 'user@example.com'}
+                {user?.identifier || user?.email || 'Local Account'}
               </p>
 
               <div className="flex flex-wrap items-center justify-center gap-2 mt-3">
-                <span className="neu-pill px-3 py-1 text-[10px] font-black text-[#3F6F58] bg-[#DFE5DF] border border-[#3F6F58]/35 flex items-center gap-1 shadow-xs">
-                  <ShieldCheck className="w-3 h-3 text-[#3F6F58]" />
-                  <span>{user?.sub ? 'Google Verified' : 'Email Verified'}</span>
+                <span className="neu-pill px-3 py-1 text-[10px] font-black text-[#3F6F58] bg-[#DFE5DF] border border-[#3F6F58]/35 inline-flex items-center justify-center gap-1 shadow-xs whitespace-nowrap">
+                  <ShieldCheck className="w-3 h-3 text-[#3F6F58] shrink-0" />
+                  <span>{user?.sub ? 'Google Verified' : 'On-Device Account'}</span>
                 </span>
 
-                <span className="neu-pill px-3 py-1 text-[10px] font-semibold text-text-muted bg-white/70 border border-black/5 flex items-center gap-1">
-                  <Calendar className="w-3 h-3 text-text-muted" />
-                  <span>Member since {user?.memberSince || 'July 2024'}</span>
+                <span className="neu-pill px-3 py-1 text-[10px] font-semibold text-text-muted bg-white/70 border border-black/5 inline-flex items-center justify-center gap-1 whitespace-nowrap">
+                  <Calendar className="w-3 h-3 text-text-muted shrink-0" />
+                  <span>Member since {user?.memberSince || 'Nov 2026'}</span>
                 </span>
               </div>
             </div>
@@ -361,10 +363,10 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="neu-btn neu-pill w-full py-3 px-4 text-xs sm:text-sm font-extrabold text-red-700 hover:text-red-800 bg-canvas flex items-center justify-center gap-2 border border-red-300/40 shadow-sm transition-all"
+                className="neu-btn neu-pill min-h-[48px] w-full py-3 px-4 text-xs sm:text-sm font-extrabold text-red-700 hover:text-red-800 bg-canvas flex items-center justify-center gap-2 border border-red-300/40 shadow-sm transition-all cursor-pointer"
               >
-                <LogOut className="w-4 h-4 text-red-600" />
-                <span>Sign Out of AltScore</span>
+                <LogOut className="w-4 h-4 text-red-600 shrink-0" />
+                <span>Sign Out of CredMitra</span>
               </button>
             </div>
           </div>
@@ -393,7 +395,7 @@ export default function ProfilePage() {
                 </div>
               </div>
 
-              <span className="neu-pill px-2.5 py-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-500/30 self-start sm:self-auto">
+              <span className="neu-pill px-3 py-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-500/30 self-start sm:self-auto whitespace-nowrap shrink-0">
                 {transactions.length} Records Ingested
               </span>
             </div>
@@ -467,9 +469,9 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="neu-btn neu-pill px-4 py-2.5 text-xs font-extrabold text-accent-blue bg-canvas flex items-center justify-center gap-2 w-full sm:w-auto"
+                className="neu-btn neu-pill min-h-[48px] px-4 py-2.5 text-xs font-extrabold text-accent-blue bg-canvas flex items-center justify-center gap-2 w-full sm:w-auto cursor-pointer"
               >
-                <UploadCloud className="w-4 h-4 text-accent-blue" />
+                <UploadCloud className="w-4 h-4 text-accent-blue shrink-0" />
                 <span>Upload New 6-Month Statement</span>
               </button>
 
@@ -568,9 +570,9 @@ export default function ProfilePage() {
 
                 <button
                   type="submit"
-                  className="neu-btn-primary neu-pill px-5 py-2.5 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm shrink-0 cursor-pointer"
+                  className="neu-btn-primary neu-pill min-h-[48px] w-full sm:w-auto px-5 py-2.5 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm shrink-0 cursor-pointer"
                 >
-                  <RefreshCw className="w-3.5 h-3.5" />
+                  <RefreshCw className="w-3.5 h-3.5 shrink-0" />
                   <span>Save & Recalculate</span>
                 </button>
               </div>
@@ -618,12 +620,12 @@ export default function ProfilePage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 self-start sm:self-auto">
-                <span className="neu-pill px-2.5 py-0.5 text-xs font-black text-text-main bg-white/70 tabular-nums">
+              <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                <span className="neu-pill px-3 py-1 text-xs font-black text-text-main bg-white/70 tabular-nums whitespace-nowrap">
                   {score} / 900
                 </span>
                 <span
-                  className={`neu-pill px-2 py-0.5 text-[10px] font-extrabold ${
+                  className={`neu-pill px-3 py-1 text-[10px] font-extrabold whitespace-nowrap ${
                     riskTier === 'Prime'
                       ? 'text-emerald-700 bg-emerald-50'
                       : riskTier === 'Near-Prime'
@@ -640,22 +642,22 @@ export default function ProfilePage() {
               Export a certified, print-ready document addressed to your bank manager. Includes your verified 6-month transaction turnover, cash flow surplus proof, and behavioral health metrics to support your loan application without traditional payslips.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center gap-3 pt-1">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
               <button
                 type="button"
                 onClick={() => setIsPrintModalOpen(true)}
-                className="neu-btn neu-pill px-4 py-2.5 text-xs font-bold text-accent-blue bg-canvas flex items-center justify-center gap-1.5 w-full sm:w-auto"
+                className="neu-btn neu-pill min-h-[48px] px-4 py-2.5 text-xs font-bold text-accent-blue bg-canvas flex items-center justify-center gap-2 w-full sm:w-auto cursor-pointer"
               >
-                <Printer className="w-3.5 h-3.5" />
+                <Printer className="w-4 h-4 shrink-0" />
                 <span>Preview Printable Passbook</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleDownloadUserReport}
-                className="neu-btn-primary neu-pill px-4 py-2.5 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm w-full sm:w-auto cursor-pointer"
+                className="neu-btn-primary neu-pill min-h-[48px] px-5 py-2.5 text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm w-full sm:w-auto cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5" />
+                <Download className="w-4 h-4 shrink-0" />
                 <span>Download My Credit Report (PDF)</span>
               </button>
             </div>
@@ -727,24 +729,24 @@ export default function ProfilePage() {
                 <button
                   type="button"
                   onClick={() => setConfirmPurge(true)}
-                  className="neu-btn neu-pill px-4 py-2 text-xs font-bold text-red-700 bg-canvas border border-red-300/40 hover:bg-red-50 flex items-center gap-1.5 shrink-0 self-start sm:self-auto"
+                  className="neu-btn neu-pill min-h-[48px] w-full sm:w-auto px-4 py-2.5 text-xs font-bold text-red-700 bg-canvas border border-red-300/40 hover:bg-red-50 flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-3.5 h-3.5 shrink-0" />
                   <span>Clear Local Data</span>
                 </button>
               ) : (
-                <div className="flex items-center gap-2 self-start sm:self-auto">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
                   <button
                     type="button"
                     onClick={handlePurge}
-                    className="neu-btn neu-pill px-4 py-2 text-xs font-black text-white bg-red-600 hover:bg-red-700 flex items-center gap-1.5 shadow-sm"
+                    className="neu-btn neu-pill min-h-[48px] px-4 py-2.5 text-xs font-black text-white bg-red-600 hover:bg-red-700 flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
                   >
                     <span>Yes, Permanently Clear</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmPurge(false)}
-                    className="neu-btn neu-pill px-3 py-2 text-xs font-bold text-text-muted bg-canvas"
+                    className="neu-btn neu-pill min-h-[48px] px-4 py-2.5 text-xs font-bold text-text-muted bg-canvas flex items-center justify-center cursor-pointer"
                   >
                     Cancel
                   </button>

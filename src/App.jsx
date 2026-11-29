@@ -9,7 +9,7 @@ import FloatingAiCoach from './components/FloatingAiCoach';
 import Footer from './components/Footer';
 import LiquidGlassTransition from './components/LiquidGlassTransition';
 
-// Multi-Page Routes
+// Multi-Page Routes (Shared Website + App)
 import LoginPage from './pages/LoginPage';
 import HomePage from './pages/HomePage';
 import LoanPage from './pages/LoanPage';
@@ -17,12 +17,18 @@ import YourDataPage from './pages/YourDataPage';
 import LedgerPage from './pages/LedgerPage';
 import ProfilePage from './pages/ProfilePage';
 
+// App-Only Routes & Target Detection
+import SettingsPage from './pages/app/SettingsPage';
+import { isAppTarget } from './native/platform';
+
 function AppLayout() {
   const location = useLocation();
   const { isAuthenticated } = useAuth();
   const [isAboutOpen, setIsAboutOpen] = useState(false);
 
   const isLoginPage = location.pathname === '/login';
+  // True only when built with build:app or running inside Capacitor Android
+  const appMode = isAppTarget();
 
   return (
     <div className="min-h-screen bg-canvas text-text-main flex flex-col font-sans selection:bg-accent-blue selection:text-white overflow-x-hidden">
@@ -68,6 +74,20 @@ function AppLayout() {
             />
             {/* Backward compatibility redirect for old /data path */}
             <Route path="/data" element={<Navigate to="/your-data" replace />} />
+
+            {/* App-Only Route: Settings hub replaces top-level Profile navigation on Android */}
+            {appMode && (
+              <Route
+                path="/settings"
+                element={
+                  <ProtectedRoute>
+                    <SettingsPage />
+                  </ProtectedRoute>
+                }
+              />
+            )}
+
+            {/* Shared Route: Top-level on Website; drill-down from /settings on Android App */}
             <Route
               path="/profile"
               element={

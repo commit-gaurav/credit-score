@@ -1,0 +1,8 @@
+{
+  "appId": "com.altscore.ai",
+  "appName": "CredMitra",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#E6E4DF"
+  }
+}

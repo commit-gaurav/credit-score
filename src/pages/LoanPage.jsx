@@ -96,19 +96,19 @@ export default function LoanPage() {
   );
 
   return (
-    <div className="flex flex-col gap-6 sm:gap-8 w-full max-w-7xl mx-auto select-none pb-24 md:pb-12">
+    <div className="flex flex-col gap-6 sm:gap-8 w-full max-w-7xl mx-auto select-none pb-28 md:pb-12">
       {/* 1. Page Header */}
       <div className="neu-raised rounded-2xl sm:rounded-[24px] p-5 sm:p-7 border border-white/70 bg-[#E6E4DF] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
+        <div className="flex items-start sm:items-center gap-3.5 min-w-0">
           <div className="w-12 h-12 rounded-2xl neu-inset flex items-center justify-center text-accent-blue shrink-0">
             <Landmark className="w-6 h-6 text-accent-blue" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-lg sm:text-xl md:text-2xl font-black text-text-main tracking-tight">
                 Loan Eligibility & Goal Planner
               </h1>
-              <span className="neu-pill px-2.5 py-0.5 text-[10px] font-bold text-accent-blue bg-blue-50/70 border border-blue-200/50">
+              <span className="neu-pill px-3 py-1 text-[10px] font-bold text-accent-blue bg-blue-50/70 border border-blue-200/50 whitespace-nowrap shrink-0">
                 100% On-Device
               </span>
             </div>
@@ -120,9 +120,9 @@ export default function LoanPage() {
 
         <NavLink
           to="/"
-          className="neu-btn neu-pill px-4 py-2 text-xs font-bold text-accent-blue flex items-center gap-1.5 self-start sm:self-auto bg-canvas"
+          className="neu-btn neu-pill min-h-[44px] px-4 py-2 text-xs font-bold text-accent-blue flex items-center justify-center gap-1.5 w-full sm:w-auto shrink-0 bg-canvas"
         >
-          <ArrowLeft className="w-3.5 h-3.5" />
+          <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
           <span>Back to Home</span>
         </NavLink>
       </div>
@@ -146,11 +146,11 @@ export default function LoanPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-auto">
-            <span className="neu-pill px-3 py-1 text-xs font-black text-text-main bg-white/70 tabular-nums">
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <span className="neu-pill px-3 py-1 text-xs font-black text-text-main bg-white/70 tabular-nums whitespace-nowrap">
               {score} / 900
             </span>
-            <span className={`neu-pill px-3 py-1 text-xs font-black border ${riskTierColor}`}>
+            <span className={`neu-pill px-3 py-1 text-xs font-black border whitespace-nowrap ${riskTierColor}`}>
               {riskTier}
             </span>
           </div>
@@ -241,13 +241,13 @@ export default function LoanPage() {
             </div>
 
             {/* Tenure Selector Pills with Slate-Cobalt Active Fill */}
-            <div className="flex items-center gap-1.5 p-1 rounded-full neu-inset bg-stone-100/80 self-start sm:self-auto">
+            <div className="flex items-center justify-between sm:justify-start gap-1.5 p-1 rounded-full neu-inset bg-stone-100/80 w-full sm:w-auto">
               {[6, 12, 18, 24].map((tenure) => (
                 <button
                   key={tenure}
                   type="button"
                   onClick={() => setSelectedTenure(tenure)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all ${
+                  className={`flex-1 sm:flex-none px-3.5 py-2 rounded-full text-xs font-extrabold transition-all text-center ${
                     selectedTenure === tenure
                       ? 'bg-[#2F5D8A] text-[#FAF8F5] font-black shadow-[2px_3px_8px_rgba(47,93,138,0.35)]'
                       : 'text-text-muted hover:text-text-main'
@@ -371,7 +371,7 @@ export default function LoanPage() {
             </div>
           </div>
 
-          <span className="neu-pill px-3 py-1 text-xs font-bold text-[#2F5D8A] bg-blue-50/70 border border-blue-200/50 self-start sm:self-auto">
+          <span className="neu-pill px-3 py-1 text-xs font-bold text-[#2F5D8A] bg-blue-50/70 border border-blue-200/50 self-start sm:self-auto whitespace-nowrap">
             Goal Planner Mode
           </span>
         </div>
@@ -399,8 +399,8 @@ export default function LoanPage() {
             </div>
           </div>
 
-          {/* Neumorphic 60fps Slider Track */}
-          <div className="relative w-full h-8 flex items-center select-none touch-none mt-1">
+          {/* Neumorphic 60fps Slider Track (48px mobile touch target + touch-none) */}
+          <div className="relative w-full h-12 flex items-center select-none touch-none mt-1">
             <div className="h-2.5 w-full rounded-full neu-inset relative overflow-hidden pointer-events-none bg-[#D4D1CA]">
               <div
                 className="absolute left-0 top-0 bottom-0 rounded-full bg-[#2F5D8A]"
@@ -411,19 +411,19 @@ export default function LoanPage() {
               />
             </div>
 
-            {/* Native Slider Input with Custom Thumb */}
+            {/* Native Slider Input with touch-none so page scroll never interrupts drag */}
             <input
               type="range"
               min={10000}
               max={150000}
               step={5000}
               value={targetAmount}
-              onMouseDown={() => setIsDraggingGoal(true)}
-              onMouseUp={() => setIsDraggingGoal(false)}
-              onTouchStart={() => setIsDraggingGoal(true)}
-              onTouchEnd={() => setIsDraggingGoal(false)}
+              onPointerDown={() => setIsDraggingGoal(true)}
+              onPointerUp={() => setIsDraggingGoal(false)}
+              onPointerCancel={() => setIsDraggingGoal(false)}
+              onBlur={() => setIsDraggingGoal(false)}
               onChange={(e) => setTargetAmount(Number(e.target.value))}
-              className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize z-20 m-0 p-0"
+              className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize z-20 m-0 p-0 touch-none"
               aria-label="Target Loan Amount Slider"
             />
 
@@ -532,16 +532,16 @@ export default function LoanPage() {
             <button
               type="button"
               onClick={handleDownloadLoanReport}
-              className="neu-btn-primary neu-pill px-5 py-3 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-md shrink-0 cursor-pointer"
+              className="neu-btn-primary neu-pill min-h-[48px] w-full sm:w-auto px-5 py-3 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-md shrink-0 text-center cursor-pointer"
             >
-              <Download className="w-4 h-4" />
-              <span>Download Official Loan Eligibility Report (PDF)</span>
+              <Download className="w-4 h-4 shrink-0" />
+              <span>Download Loan Report (PDF)</span>
             </button>
           </div>
         ) : (
           /* State 2: Score Gap Exists — Render Concrete Actionable Improvement Cards */
           <div className="flex flex-col gap-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm sm:text-base font-black text-text-main">
                   Personalized Roadmap to Bridge Your +{roadmap.scoreGap} Point Gap
@@ -551,7 +551,7 @@ export default function LoanPage() {
                 </p>
               </div>
 
-              <span className="neu-pill px-2.5 py-0.5 text-[10px] font-bold text-[#C58B32] bg-[#F0E6D2] border border-[#C58B32]/30 hidden sm:inline-block">
+              <span className="neu-pill px-3 py-1 text-[10px] font-bold text-[#C58B32] bg-[#F0E6D2] border border-[#C58B32]/30 hidden sm:inline-flex whitespace-nowrap">
                 {roadmap.recommendations.length} Actionable Steps
               </span>
             </div>
@@ -562,12 +562,12 @@ export default function LoanPage() {
                   key={rec.key}
                   className="neu-inset rounded-2xl p-5 bg-stone-100/50 flex flex-col justify-between gap-3 border border-white/50"
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-black text-text-main">
                       {rec.title}
                     </span>
                     <span
-                      className={`neu-pill px-2.5 py-0.5 text-[11px] font-black ${rec.tintBg} ${rec.textAccent} border ${rec.borderAccent}`}
+                      className={`neu-pill px-2.5 py-1 text-[11px] font-black whitespace-nowrap ${rec.tintBg} ${rec.textAccent} border ${rec.borderAccent}`}
                     >
                       +{rec.pointsGain} pts potential
                     </span>
@@ -604,15 +604,15 @@ export default function LoanPage() {
             </div>
 
             {/* Estimated Timeline Footnote */}
-            <div className="p-3.5 rounded-xl neu-inset bg-stone-100/40 flex items-center justify-between text-xs text-text-muted">
+            <div className="p-3.5 rounded-xl neu-inset bg-stone-100/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-text-muted">
               <span>Estimated timeline to close gap: <strong>30–60 days</strong> of disciplined banking habits.</span>
               <button
                 type="button"
                 onClick={handleDownloadLoanReport}
-                className="text-xs font-bold text-accent-blue hover:underline flex items-center gap-1 cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 px-4 py-2 sm:px-0 sm:py-0 rounded-full sm:rounded-none neu-btn sm:bg-transparent sm:shadow-none sm:border-0 text-xs font-bold text-accent-blue hover:underline flex items-center justify-center gap-1.5 w-full sm:w-auto cursor-pointer shrink-0"
               >
                 <span>Save Roadmap as PDF</span>
-                <ChevronRight className="w-3.5 h-3.5" />
+                <ChevronRight className="w-3.5 h-3.5 shrink-0" />
               </button>
             </div>
           </div>

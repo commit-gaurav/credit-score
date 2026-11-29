@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useRef } from 'react';
 import { calculateCreditMetrics, calculateDeltas } from '../utils/creditEngine';
 import {
   INITIAL_REAL_TRANSACTIONS,
@@ -6,62 +6,89 @@ import {
   parseCsvStatement,
   parseSmsAlerts,
 } from '../utils/dataParser';
+import {
+  CREDIT_STORAGE_KEYS,
+  isNativeApp,
+  initStorage,
+  saveData,
+  loadData,
+  clearAllData as clearStorageBridgeData,
+} from '../native/storageBridge';
+import { useAuth, getUserScope } from './AuthContext';
 
 const CreditContext = createContext();
 
-const STORAGE_KEYS = {
-  TRANSACTIONS: 'altscore_real_transactions_v2',
-  ACCOUNTS: 'altscore_accounts_v2',
-  SELECTED_ACCOUNT: 'altscore_selected_account_v2',
-  LIQUID_BALANCE: 'altscore_liquid_balance_v2',
-  SIMULATED: 'altscore_simulated_metrics_v2',
-  IS_INGESTED: 'altscore_is_ingested_v2',
-  FILE_NAME: 'altscore_file_name_v2',
-};
+const STORAGE_KEYS = CREDIT_STORAGE_KEYS;
+const DEFAULT_ACCOUNTS = ['HDFC Bank — A/c XX4321', 'State Bank of India — A/c XX8820'];
+const DEFAULT_SELECTED_ACCOUNT = 'HDFC Bank — A/c XX4321';
+const DEFAULT_LIQUID_BALANCE = 28500;
+
+function readWebScopedItem(key, fallbackValue, scopeKey) {
+  if (!scopeKey) return fallbackValue;
+  try {
+    const scopedKey = scopeKey === 'default' ? key : `${scopeKey}::${key}`;
+    const raw = localStorage.getItem(scopedKey);
+    if (raw === null) return fallbackValue;
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return raw;
+    }
+  } catch {
+    return fallbackValue;
+  }
+}
 
 export function CreditProvider({ children }) {
-  // 1. Transactions State (Persisted in localStorage)
+  const { user } = useAuth();
+  const userScope = useMemo(() => getUserScope(user), [user]);
+
+  // 1. Transactions State (Scoped per authenticated user)
   const [transactions, setTransactions] = useState(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEYS.TRANSACTIONS);
-      return stored ? JSON.parse(stored) : INITIAL_REAL_TRANSACTIONS;
-    } catch {
-      return INITIAL_REAL_TRANSACTIONS;
-    }
+    const saved = readWebScopedItem(STORAGE_KEYS.TRANSACTIONS, null, userScope);
+    return Array.isArray(saved) ? saved : INITIAL_REAL_TRANSACTIONS;
   });
 
   // 2. Bank Accounts
   const [accounts, setAccounts] = useState(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEYS.ACCOUNTS);
-      return stored ? JSON.parse(stored) : ['HDFC Bank — A/c XX4321', 'State Bank of India — A/c XX8820'];
-    } catch {
-      return ['HDFC Bank — A/c XX4321', 'State Bank of India — A/c XX8820'];
-    }
+    const saved = readWebScopedItem(STORAGE_KEYS.ACCOUNTS, null, userScope);
+    return Array.isArray(saved) ? saved : DEFAULT_ACCOUNTS;
   });
 
   const [selectedAccount, setSelectedAccount] = useState(() => {
-    return localStorage.getItem(STORAGE_KEYS.SELECTED_ACCOUNT) || 'HDFC Bank — A/c XX4321';
+    const saved = readWebScopedItem(STORAGE_KEYS.SELECTED_ACCOUNT, null, userScope);
+    return typeof saved === 'string' && saved ? saved : DEFAULT_SELECTED_ACCOUNT;
   });
 
   // 3. Liquid Savings Balance (₹)
   const [liquidBalance, _setLiquidBalance] = useState(() => {
-    const stored = localStorage.getItem(STORAGE_KEYS.LIQUID_BALANCE);
-    return stored ? Number(stored) : 28500;
+    const saved = readWebScopedItem(STORAGE_KEYS.LIQUID_BALANCE, null, userScope);
+    return saved !== null && !isNaN(Number(saved)) ? Number(saved) : DEFAULT_LIQUID_BALANCE;
   });
 
   // 4. Ingestion Status
   const [isIngested, setIsIngested] = useState(() => {
-    return localStorage.getItem(STORAGE_KEYS.IS_INGESTED) === 'true';
+    const saved = readWebScopedItem(STORAGE_KEYS.IS_INGESTED, null, userScope);
+    return saved === true || saved === 'true';
   });
 
   const [uploadedFileName, setUploadedFileName] = useState(() => {
-    return localStorage.getItem(STORAGE_KEYS.FILE_NAME) || '';
+    const saved = readWebScopedItem(STORAGE_KEYS.FILE_NAME, null, userScope);
+    return typeof saved === 'string' ? saved : '';
   });
 
   const [ingestTab, setIngestTab] = useState('statement'); // 'statement' | 'sms'
   const [pdfPassword, setPdfPassword] = useState('');
   const [smsText, setSmsText] = useState('');
+
+  // Tracks whether offline storage (SQLite on Android, localStorage on Web) has finished loading for current user
+  const [isStorageReady, setIsStorageReady] = useState(() => !isNativeApp());
+  // Prevents re-writing values immediately after hydrating, switching accounts, or clearing storage
+  const skipNextPersistRef = useRef(false);
+  const skipNextSimulatedPersistRef = useRef(false);
+  const isFirstBaselineRunRef = useRef(true);
+  const skipNextBaselineSyncRef = useRef(false);
+  const lastLoadedScopeRef = useRef(isNativeApp() ? null : userScope);
 
   // 5. Extracted Baseline Behavioral Features
   const baselineMetrics = useMemo(() => {
@@ -70,21 +97,140 @@ export function CreditProvider({ children }) {
 
   // 6. Interactive What-If Simulation State
   const [simulatedMetrics, setSimulatedMetrics] = useState(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEYS.SIMULATED);
-      if (stored) return JSON.parse(stored);
-    } catch {}
+    const saved = readWebScopedItem(STORAGE_KEYS.SIMULATED, null, userScope);
+    if (saved && typeof saved === 'object') return saved;
     return { ...baselineMetrics };
   });
+
+  // Hydrate scoped user data whenever user logs in, switches account, or logs out
+  useEffect(() => {
+    // Logged out: reset in-memory view to clean defaults without touching any user's saved data
+    if (!userScope) {
+      lastLoadedScopeRef.current = null;
+      skipNextPersistRef.current = true;
+      skipNextSimulatedPersistRef.current = true;
+      skipNextBaselineSyncRef.current = true;
+      setTransactions(INITIAL_REAL_TRANSACTIONS);
+      setAccounts(DEFAULT_ACCOUNTS);
+      setSelectedAccount(DEFAULT_SELECTED_ACCOUNT);
+      _setLiquidBalance(DEFAULT_LIQUID_BALANCE);
+      setIsIngested(false);
+      setUploadedFileName('');
+      setSimulatedMetrics(extractBehavioralFeatures(INITIAL_REAL_TRANSACTIONS, DEFAULT_LIQUID_BALANCE));
+      setIsStorageReady(true);
+      return;
+    }
+
+    // Website: reload scoped localStorage snapshot whenever user switches accounts
+    if (!isNativeApp()) {
+      if (lastLoadedScopeRef.current === userScope) return;
+      lastLoadedScopeRef.current = userScope;
+
+      const savedTransactions = readWebScopedItem(STORAGE_KEYS.TRANSACTIONS, null, userScope);
+      const savedAccounts = readWebScopedItem(STORAGE_KEYS.ACCOUNTS, null, userScope);
+      const savedSelected = readWebScopedItem(STORAGE_KEYS.SELECTED_ACCOUNT, null, userScope);
+      const savedLiquid = readWebScopedItem(STORAGE_KEYS.LIQUID_BALANCE, null, userScope);
+      const savedIngested = readWebScopedItem(STORAGE_KEYS.IS_INGESTED, null, userScope);
+      const savedFileName = readWebScopedItem(STORAGE_KEYS.FILE_NAME, null, userScope);
+      const savedSimulated = readWebScopedItem(STORAGE_KEYS.SIMULATED, null, userScope);
+
+      const nextTx = Array.isArray(savedTransactions) ? savedTransactions : INITIAL_REAL_TRANSACTIONS;
+      const nextLiquid =
+        savedLiquid !== null && !isNaN(Number(savedLiquid))
+          ? Number(savedLiquid)
+          : DEFAULT_LIQUID_BALANCE;
+
+      skipNextPersistRef.current = true;
+      skipNextSimulatedPersistRef.current = true;
+      skipNextBaselineSyncRef.current = Boolean(savedSimulated && typeof savedSimulated === 'object');
+
+      setTransactions(nextTx);
+      setAccounts(Array.isArray(savedAccounts) ? savedAccounts : DEFAULT_ACCOUNTS);
+      setSelectedAccount(
+        typeof savedSelected === 'string' && savedSelected ? savedSelected : DEFAULT_SELECTED_ACCOUNT
+      );
+      _setLiquidBalance(nextLiquid);
+      setIsIngested(savedIngested === true || savedIngested === 'true');
+      setUploadedFileName(typeof savedFileName === 'string' ? savedFileName : '');
+      setSimulatedMetrics(
+        savedSimulated && typeof savedSimulated === 'object'
+          ? savedSimulated
+          : extractBehavioralFeatures(nextTx, nextLiquid)
+      );
+      setIsStorageReady(true);
+      return;
+    }
+
+    // Native Android: hydrate this user's records asynchronously from local SQLite
+    let cancelled = false;
+    setIsStorageReady(false);
+
+    async function hydrateFromSqlite() {
+      await initStorage();
+
+      const [
+        savedTransactions,
+        savedAccounts,
+        savedSelectedAccount,
+        savedLiquidBalance,
+        savedIsIngested,
+        savedFileName,
+        savedSimulated,
+      ] = await Promise.all([
+        loadData(STORAGE_KEYS.TRANSACTIONS, null, userScope),
+        loadData(STORAGE_KEYS.ACCOUNTS, null, userScope),
+        loadData(STORAGE_KEYS.SELECTED_ACCOUNT, null, userScope),
+        loadData(STORAGE_KEYS.LIQUID_BALANCE, null, userScope),
+        loadData(STORAGE_KEYS.IS_INGESTED, null, userScope),
+        loadData(STORAGE_KEYS.FILE_NAME, null, userScope),
+        loadData(STORAGE_KEYS.SIMULATED, null, userScope),
+      ]);
+
+      if (cancelled) return;
+
+      const nextTx = Array.isArray(savedTransactions) ? savedTransactions : INITIAL_REAL_TRANSACTIONS;
+      const nextLiquid =
+        savedLiquidBalance !== null && !isNaN(Number(savedLiquidBalance))
+          ? Number(savedLiquidBalance)
+          : DEFAULT_LIQUID_BALANCE;
+
+      // Skip overwriting SQLite on the render immediately following hydration
+      skipNextPersistRef.current = true;
+      skipNextSimulatedPersistRef.current = true;
+      skipNextBaselineSyncRef.current = Boolean(savedSimulated && typeof savedSimulated === 'object');
+
+      setTransactions(nextTx);
+      setAccounts(Array.isArray(savedAccounts) ? savedAccounts : DEFAULT_ACCOUNTS);
+      setSelectedAccount(
+        typeof savedSelectedAccount === 'string' && savedSelectedAccount
+          ? savedSelectedAccount
+          : DEFAULT_SELECTED_ACCOUNT
+      );
+      _setLiquidBalance(nextLiquid);
+      setIsIngested(savedIsIngested === true || savedIsIngested === 'true');
+      setUploadedFileName(typeof savedFileName === 'string' ? savedFileName : '');
+      setSimulatedMetrics(
+        savedSimulated && typeof savedSimulated === 'object'
+          ? savedSimulated
+          : extractBehavioralFeatures(nextTx, nextLiquid)
+      );
+
+      lastLoadedScopeRef.current = userScope;
+      setIsStorageReady(true);
+    }
+
+    hydrateFromSqlite();
+    return () => {
+      cancelled = true;
+    };
+  }, [userScope]);
 
   // Unified liquid balance updater that keeps simulatedMetrics & baseline in sync immediately
   const setLiquidBalance = (val) => {
     const num = typeof val === 'number' ? val : parseFloat(val);
     if (!isNaN(num) && num >= 0) {
       _setLiquidBalance(num);
-      try {
-        localStorage.setItem(STORAGE_KEYS.LIQUID_BALANCE, num.toString());
-      } catch {}
+      if (userScope) saveData(STORAGE_KEYS.LIQUID_BALANCE, num, userScope);
 
       // Calculate new baseline features with the updated liquid balance
       const updatedFeatures = extractBehavioralFeatures(transactions, num);
@@ -93,39 +239,65 @@ export function CreditProvider({ children }) {
           ...prev,
           liquidityBuffer: updatedFeatures.liquidityBuffer,
         };
-        try {
-          localStorage.setItem(STORAGE_KEYS.SIMULATED, JSON.stringify(next));
-        } catch {}
+        if (userScope) saveData(STORAGE_KEYS.SIMULATED, next, userScope);
         return next;
       });
     }
   };
 
-  // Sync simulated metrics when baseline changes (e.g. from fresh upload or transaction ingestion)
+  // Sync simulated metrics when baseline changes AFTER initial mount/hydration
   useEffect(() => {
+    if (isFirstBaselineRunRef.current) {
+      isFirstBaselineRunRef.current = false;
+      return;
+    }
+    if (skipNextBaselineSyncRef.current) {
+      skipNextBaselineSyncRef.current = false;
+      return;
+    }
     setSimulatedMetrics((prev) => ({
       ...prev,
       liquidityBuffer: baselineMetrics.liquidityBuffer,
     }));
   }, [baselineMetrics]);
 
-  // Save persistent state changes to localStorage
+  // Save persistent state changes via storageBridge (SQLite on Android, localStorage on Web), scoped per account
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(transactions));
-    localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(accounts));
-    localStorage.setItem(STORAGE_KEYS.SELECTED_ACCOUNT, selectedAccount);
-    localStorage.setItem(STORAGE_KEYS.LIQUID_BALANCE, liquidBalance.toString());
-    localStorage.setItem(STORAGE_KEYS.IS_INGESTED, isIngested.toString());
-    localStorage.setItem(STORAGE_KEYS.FILE_NAME, uploadedFileName);
-  }, [transactions, accounts, selectedAccount, liquidBalance, isIngested, uploadedFileName]);
+    if (!userScope || !isStorageReady) return;
+    if (skipNextPersistRef.current) {
+      skipNextPersistRef.current = false;
+      return;
+    }
+
+    saveData(STORAGE_KEYS.TRANSACTIONS, transactions, userScope);
+    saveData(STORAGE_KEYS.ACCOUNTS, accounts, userScope);
+    saveData(STORAGE_KEYS.SELECTED_ACCOUNT, selectedAccount, userScope);
+    saveData(STORAGE_KEYS.LIQUID_BALANCE, liquidBalance, userScope);
+    saveData(STORAGE_KEYS.IS_INGESTED, isIngested, userScope);
+    saveData(STORAGE_KEYS.FILE_NAME, uploadedFileName, userScope);
+  }, [
+    userScope,
+    isStorageReady,
+    transactions,
+    accounts,
+    selectedAccount,
+    liquidBalance,
+    isIngested,
+    uploadedFileName,
+  ]);
 
   // Debounce simulatedMetrics persistence to keep synchronous disk I/O off the 60fps interaction loop
   useEffect(() => {
+    if (!userScope || !isStorageReady) return;
+    if (skipNextSimulatedPersistRef.current) {
+      skipNextSimulatedPersistRef.current = false;
+      return;
+    }
     const timer = setTimeout(() => {
-      localStorage.setItem(STORAGE_KEYS.SIMULATED, JSON.stringify(simulatedMetrics));
+      saveData(STORAGE_KEYS.SIMULATED, simulatedMetrics, userScope);
     }, 350);
     return () => clearTimeout(timer);
-  }, [simulatedMetrics]);
+  }, [userScope, isStorageReady, simulatedMetrics]);
 
   // Update a single What-If slider
   const updateSimulatedMetric = (key, value) => {
@@ -200,18 +372,68 @@ export function CreditProvider({ children }) {
     }
   };
 
-  // Clear all local financial data & reset to initial
-  const clearAllData = () => {
-    Object.values(STORAGE_KEYS).forEach((k) => localStorage.removeItem(k));
+  /**
+   * Merges newly synced SMS or Email transactions without adding duplicates on repeated taps.
+   * On the first real sync (when isIngested is false), replaces initial default placeholder rows.
+   */
+  const mergeSyncedTransactions = (newTransactions = [], sourceLabel = 'Mobile Sync') => {
+    if (!Array.isArray(newTransactions) || newTransactions.length === 0) {
+      return { addedCount: 0, totalCount: transactions.length };
+    }
+
+    const fingerprint = (tx) =>
+      `${tx.date || ''}|${tx.type || ''}|${Number(tx.amount) || 0}|${(tx.description || '').toLowerCase()}`;
+
+    const baseList = isIngested ? transactions : [];
+    const seenIds = new Set(baseList.map((tx) => tx.id).filter(Boolean));
+    const seenFingerprints = new Set(baseList.map(fingerprint));
+
+    const uniqueAdditions = [];
+    newTransactions.forEach((tx) => {
+      const fp = fingerprint(tx);
+      if (tx.id && seenIds.has(tx.id)) return;
+      if (seenFingerprints.has(fp)) return;
+      if (tx.id) seenIds.add(tx.id);
+      seenFingerprints.add(fp);
+      uniqueAdditions.push(tx);
+    });
+
+    const merged = [...uniqueAdditions, ...baseList].sort((a, b) =>
+      String(b.date || '').localeCompare(String(a.date || ''))
+    );
+
+    if (uniqueAdditions.length > 0 || !isIngested) {
+      setTransactions(merged);
+      setIsIngested(true);
+      setUploadedFileName(sourceLabel);
+
+      const detectedAccounts = [...new Set(uniqueAdditions.map((tx) => tx.account).filter(Boolean))];
+      if (detectedAccounts.length > 0) {
+        setAccounts((prev) => [...new Set([...detectedAccounts, ...prev])]);
+        setSelectedAccount(detectedAccounts[0]);
+      }
+    }
+
+    return { addedCount: uniqueAdditions.length, totalCount: merged.length };
+  };
+
+  // Clear all local financial data for active user scope & reset in-memory state
+  const clearUserData = async () => {
+    // Prevent effects from writing default state back to disk right after wiping storage
+    skipNextPersistRef.current = true;
+    skipNextSimulatedPersistRef.current = true;
+
+    await clearStorageBridgeData(userScope);
+
     setTransactions(INITIAL_REAL_TRANSACTIONS);
-    setAccounts(['HDFC Bank — A/c XX4321', 'State Bank of India — A/c XX8820']);
-    setSelectedAccount('HDFC Bank — A/c XX4321');
-    setLiquidBalance(28500);
+    setAccounts(DEFAULT_ACCOUNTS);
+    setSelectedAccount(DEFAULT_SELECTED_ACCOUNT);
+    _setLiquidBalance(DEFAULT_LIQUID_BALANCE);
     setIsIngested(false);
     setUploadedFileName('');
     setPdfPassword('');
     setSmsText('');
-    setSimulatedMetrics(extractBehavioralFeatures(INITIAL_REAL_TRANSACTIONS, 28500));
+    setSimulatedMetrics(extractBehavioralFeatures(INITIAL_REAL_TRANSACTIONS, DEFAULT_LIQUID_BALANCE));
   };
 
   return (
@@ -230,7 +452,7 @@ export function CreditProvider({ children }) {
         ingestTab,
         setIngestTab,
         ingestCount: transactions.length,
-        resetIngestion: clearAllData,
+        resetIngestion: clearUserData,
         isIngested,
         uploadedFileName,
         pdfPassword,
@@ -239,7 +461,10 @@ export function CreditProvider({ children }) {
         setSmsText,
         handleFileUpload,
         handleSmsParse,
-        clearAllData,
+        mergeSyncedTransactions,
+        clearAllData: clearUserData,
+        clearUserData,
+        isStorageReady,
 
         // Extracted Baseline & What-If Simulation
         currentBaseline: baselineMetrics,

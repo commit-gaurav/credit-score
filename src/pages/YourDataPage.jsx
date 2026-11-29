@@ -1,8 +1,12 @@
 import React, { useRef, useState, useMemo } from 'react';
 import { useCredit } from '../context/CreditContext';
+import { useAuth } from '../context/AuthContext';
 import { NavLink } from 'react-router-dom';
 import SmsPasteModal from '../components/SmsPasteModal';
 import { generateUserReportPDF } from '../utils/pdfGenerators';
+import { isAppTarget } from '../native/platform';
+import { syncBankSms } from '../native/smsBridge';
+import { syncBankEmails, parseOfflineEmailText } from '../native/emailBridge';
 import {
   Database,
   Building2,
@@ -21,9 +25,15 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   FileCheck2,
+  MessageSquare,
+  Mail,
+  RefreshCw,
+  AlertTriangle,
+  WifiOff,
 } from 'lucide-react';
 
 export default function YourDataPage() {
+  const { user } = useAuth();
   const {
     transactions,
     selectedAccount,
@@ -32,11 +42,19 @@ export default function YourDataPage() {
     simulatedMetrics,
     simulatedData,
     handleFileUpload,
+    mergeSyncedTransactions,
   } = useCredit();
 
   const fileInputRef = useRef(null);
+  const emlInputRef = useRef(null);
   const [isSmsModalOpen, setIsSmsModalOpen] = useState(false);
   const [reportDownloadToast, setReportDownloadToast] = useState(false);
+
+  // App-only One-Tap SMS & Email Sync states
+  const appMode = isAppTarget();
+  const [isSyncingSms, setIsSyncingSms] = useState(false);
+  const [isSyncingEmails, setIsSyncingEmails] = useState(false);
+  const [syncFeedback, setSyncFeedback] = useState(null); // { status: 'success' | 'warning' | 'error', message: string }
 
   const { score, riskTier, microLine } = simulatedData;
 
@@ -154,9 +172,138 @@ export default function YourDataPage() {
     }
   };
 
+  /**
+   * App-Only One-Tap SMS Sync:
+   * 1. Calls smsBridge.syncBankSms() (asks READ_SMS permission on Android & scans last 6 months).
+   * 2. Deduplicates & merges parsed alerts into CreditContext (saving to SQLite & recalculating scores).
+   * 3. Displays exact count of newly added records or friendly error/permission guidance.
+   */
+  const handleSyncMessages = async () => {
+    setIsSyncingSms(true);
+    setSyncFeedback(null);
+    try {
+      const result = await syncBankSms({ months: 6 });
+
+      if (!result.success) {
+        setSyncFeedback({
+          status: result.permissionDenied ? 'warning' : 'error',
+          message: result.message,
+        });
+        return;
+      }
+
+      if (!result.transactions || result.transactions.length === 0) {
+        setSyncFeedback({
+          status: 'warning',
+          message: result.message,
+        });
+        return;
+      }
+
+      const { addedCount } = mergeSyncedTransactions(result.transactions, 'Android SMS Sync');
+      setSyncFeedback({
+        status: 'success',
+        message:
+          addedCount > 0
+            ? `Synced ${addedCount} new verified transactions from bank SMS alerts.`
+            : 'Messages checked — all recent bank SMS alerts are already synced (no duplicates added).',
+      });
+    } catch (err) {
+      setSyncFeedback({
+        status: 'error',
+        message: err?.message || 'Could not complete SMS sync.',
+      });
+    } finally {
+      setIsSyncingSms(false);
+    }
+  };
+
+  /**
+   * App-Only One-Tap Email Sync:
+   * 1. Calls emailBridge.syncBankEmails() (checks offline status + fetches bank alerts in small batches).
+   * 2. If offline or OAuth token isn't connected yet, guides user cleanly & offers offline .eml import.
+   */
+  const handleSyncEmails = async () => {
+    setIsSyncingEmails(true);
+    setSyncFeedback(null);
+    try {
+      // Optional cached Gmail read-only token if connected via Google Sign-In
+      const cachedGmailToken = sessionStorage.getItem('altscore_gmail_token') || '';
+      const result = await syncBankEmails({ accessToken: cachedGmailToken });
+
+      if (!result.success) {
+        setSyncFeedback({
+          status: result.offline || result.needsAuth ? 'warning' : 'error',
+          offline: Boolean(result.offline),
+          offerEmlFallback: Boolean(result.offline || result.needsAuth),
+          message: result.message,
+        });
+        return;
+      }
+
+      if (!result.transactions || result.transactions.length === 0) {
+        setSyncFeedback({
+          status: 'warning',
+          message: result.message,
+        });
+        return;
+      }
+
+      const { addedCount } = mergeSyncedTransactions(result.transactions, 'On-Device Email Sync');
+      setSyncFeedback({
+        status: 'success',
+        message:
+          addedCount > 0
+            ? `Synced ${addedCount} new transactions from your bank alert emails.`
+            : 'Emails checked — all recent bank email alerts are already synced (no duplicates added).',
+      });
+    } catch (err) {
+      setSyncFeedback({
+        status: 'error',
+        message: err?.message || 'Could not complete Email sync.',
+      });
+    } finally {
+      setIsSyncingEmails(false);
+    }
+  };
+
+  /**
+   * Offline .eml Email File Fallback:
+   * Lets users import an exported .eml email file directly in Airplane Mode.
+   */
+  const handleEmlFileImport = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      const rawText = evt.target?.result;
+      if (typeof rawText === 'string') {
+        const parsed = parseOfflineEmailText(rawText);
+        if (parsed.length === 0) {
+          setSyncFeedback({
+            status: 'warning',
+            message: 'No bank transaction alerts were detected inside that .eml file.',
+          });
+          return;
+        }
+        const { addedCount } = mergeSyncedTransactions(parsed, `Email Import (${file.name})`);
+        setSyncFeedback({
+          status: 'success',
+          message:
+            addedCount > 0
+              ? `Imported ${addedCount} new transactions from ${file.name} offline.`
+              : `All transactions in ${file.name} were already in your ledger.`,
+        });
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
   const handleDownloadReport = () => {
     generateUserReportPDF({
-      applicantName: 'Verified Borrower',
+      applicantName: user?.name || 'Verified Borrower',
       accountNumber: selectedAccount,
       dateRange,
       score,
@@ -172,19 +319,19 @@ export default function YourDataPage() {
   };
 
   return (
-    <div className="flex flex-col gap-6 sm:gap-8 w-full select-none pb-24 md:pb-12 max-w-7xl mx-auto">
+    <div className="flex flex-col gap-6 sm:gap-8 w-full select-none pb-28 md:pb-12 max-w-7xl mx-auto">
       {/* 1. Page Header */}
       <div className="neu-raised rounded-2xl sm:rounded-[24px] p-5 sm:p-7 border border-white/70 bg-[#E6E4DF] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
+        <div className="flex items-start sm:items-center gap-3.5 min-w-0">
           <div className="w-12 h-12 rounded-2xl neu-inset flex items-center justify-center text-accent-blue shrink-0">
             <Database className="w-6 h-6 text-accent-blue" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-lg sm:text-xl md:text-2xl font-black text-text-main tracking-tight">
                 Your Data & Financial Health Signals
               </h1>
-              <span className="neu-pill px-2.5 py-0.5 text-[10px] font-bold text-accent-blue bg-blue-50/70 border border-blue-200/50">
+              <span className="neu-pill px-3 py-1 text-[10px] font-bold text-accent-blue bg-blue-50/70 border border-blue-200/50 whitespace-nowrap shrink-0">
                 100% Plain-English
               </span>
             </div>
@@ -194,20 +341,20 @@ export default function YourDataPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 text-xs text-[#4F7A65] font-semibold neu-pill px-3 py-1.5 bg-[#DCE6DF]/80 border border-[#4F7A65]/30 self-start sm:self-auto">
-          <CheckCircle2 className="w-4 h-4 text-[#4F7A65]" />
+        <div className="inline-flex items-center justify-center gap-1.5 text-xs text-[#4F7A65] font-semibold neu-pill px-3 py-1.5 bg-[#DCE6DF]/80 border border-[#4F7A65]/30 self-start sm:self-auto whitespace-nowrap shrink-0">
+          <CheckCircle2 className="w-4 h-4 text-[#4F7A65] shrink-0" />
           <span>On-Device • PII Scrubbed</span>
         </div>
       </div>
 
       {/* 2. Uploaded Sources Card */}
-      <div className="neu-raised rounded-2xl sm:rounded-[24px] p-6 sm:p-7 border border-white/70 bg-[#E6E4DF] flex flex-col gap-5">
+      <div className="neu-raised rounded-2xl sm:rounded-[24px] p-5 sm:p-7 border border-white/70 bg-[#E6E4DF] flex flex-col gap-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/5 pb-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl neu-inset flex items-center justify-center text-accent-blue">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl neu-inset flex items-center justify-center text-accent-blue shrink-0">
               <Building2 className="w-5 h-5 text-accent-blue" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h2 className="text-base sm:text-lg font-black text-text-main">
                 Uploaded Statement & Cash-Flow Sources
               </h2>
@@ -217,7 +364,7 @@ export default function YourDataPage() {
             </div>
           </div>
 
-          <span className="neu-pill px-3 py-1 text-xs font-bold text-accent-blue bg-blue-50/70 border border-blue-200/50 self-start sm:self-auto">
+          <span className="neu-pill px-3 py-1 text-xs font-bold text-accent-blue bg-blue-50/70 border border-blue-200/50 self-start sm:self-auto whitespace-nowrap shrink-0">
             {transactions.length} Verified Transactions
           </span>
         </div>
@@ -273,8 +420,97 @@ export default function YourDataPage() {
           </div>
         </div>
 
+        {/* App-Only One-Tap Native Sync Panel (Hidden on Website build) */}
+        {appMode && (
+          <div className="p-4 rounded-2xl neu-surface-slate flex flex-col gap-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 className="text-xs sm:text-sm font-extrabold text-[#1C2026]">
+                  One-Tap On-Device Sync
+                </h3>
+                <p className="text-[11px] text-[#575D66] mt-0.5">
+                  Pull the last 6 months of bank alerts straight into encrypted phone storage.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
+                <button
+                  type="button"
+                  onClick={handleSyncMessages}
+                  disabled={isSyncingSms || isSyncingEmails}
+                  className="min-h-[48px] px-4 py-2.5 rounded-full neu-btn-primary text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                >
+                  {isSyncingSms ? (
+                    <RefreshCw className="w-4 h-4 animate-spin shrink-0" />
+                  ) : (
+                    <MessageSquare className="w-4 h-4 shrink-0" />
+                  )}
+                  <span>{isSyncingSms ? 'Syncing SMS...' : 'Sync Messages'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleSyncEmails}
+                  disabled={isSyncingSms || isSyncingEmails}
+                  className="min-h-[48px] px-4 py-2.5 rounded-full neu-surface-sage text-xs font-extrabold text-[#3F6F58] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                >
+                  {isSyncingEmails ? (
+                    <RefreshCw className="w-4 h-4 animate-spin shrink-0" />
+                  ) : (
+                    <Mail className="w-4 h-4 shrink-0" />
+                  )}
+                  <span>{isSyncingEmails ? 'Syncing Emails...' : 'Sync Emails'}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Hidden .eml picker for offline email import fallback */}
+            <input
+              ref={emlInputRef}
+              type="file"
+              accept=".eml,.txt"
+              onChange={handleEmlFileImport}
+              className="hidden"
+            />
+
+            {/* Sync Status / Feedback Banner */}
+            {syncFeedback && (
+              <div
+                className={`p-3 rounded-xl text-xs font-bold flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+                  syncFeedback.status === 'success'
+                    ? 'neu-surface-sage text-[#3F6F58]'
+                    : syncFeedback.status === 'warning'
+                    ? 'neu-surface-ochre text-[#B87D28]'
+                    : 'neu-surface-terracotta text-[#B85D40]'
+                }`}
+              >
+                <div className="flex items-start gap-2">
+                  {syncFeedback.status === 'success' ? (
+                    <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                  ) : syncFeedback.offline ? (
+                    <WifiOff className="w-4 h-4 shrink-0 mt-0.5" />
+                  ) : (
+                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  )}
+                  <span className="text-[#1C2026]">{syncFeedback.message}</span>
+                </div>
+
+                {syncFeedback.offerEmlFallback && (
+                  <button
+                    type="button"
+                    onClick={() => emlInputRef.current?.click()}
+                    className="min-h-[40px] px-3 py-1.5 rounded-full neu-btn text-[11px] font-extrabold text-[#2F5D8A] shrink-0 self-start sm:self-auto cursor-pointer"
+                  >
+                    Import .eml Offline
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Bottom Actions Row */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 pt-2">
           <input
             ref={fileInputRef}
             type="file"
@@ -283,32 +519,32 @@ export default function YourDataPage() {
             className="hidden"
           />
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="neu-btn neu-pill px-4 py-2 text-xs font-bold text-accent-blue bg-canvas flex items-center justify-center gap-1.5 cursor-pointer"
+              className="neu-btn neu-pill min-h-[48px] px-4 py-2.5 text-xs font-bold text-accent-blue bg-canvas flex items-center justify-center gap-2 cursor-pointer"
             >
-              <UploadCloud className="w-3.5 h-3.5" />
+              <UploadCloud className="w-4 h-4 shrink-0" />
               <span>Upload New Statement</span>
             </button>
 
             <button
               type="button"
               onClick={() => setIsSmsModalOpen(true)}
-              className="neu-pill px-3 py-1.5 text-xs font-bold text-text-muted hover:text-accent-blue bg-white/50 hover:bg-white border border-black/5 flex items-center gap-1.5 transition-all cursor-pointer"
+              className="neu-pill min-h-[48px] px-4 py-2.5 text-xs font-bold text-text-muted hover:text-accent-blue bg-white/50 hover:bg-white border border-black/5 flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
-              <Clock className="w-3.5 h-3.5" />
+              <Clock className="w-4 h-4 shrink-0" />
               <span>Paste 6-Month SMS/Emails</span>
             </button>
           </div>
 
           <NavLink
             to="/ledger"
-            className="neu-btn neu-pill px-4 py-2 text-xs font-extrabold text-text-main flex items-center justify-center gap-1.5 bg-canvas hover:text-accent-blue"
+            className="neu-btn neu-pill min-h-[48px] px-4 py-2.5 text-xs font-extrabold text-text-main flex items-center justify-center gap-2 bg-canvas hover:text-accent-blue"
           >
             <span>View Full 6-Month Ledger</span>
-            <ArrowRight className="w-3.5 h-3.5 text-accent-blue" />
+            <ArrowRight className="w-4 h-4 text-accent-blue shrink-0" />
           </NavLink>
         </div>
       </div>
@@ -333,8 +569,8 @@ export default function YourDataPage() {
                 className={`${signal.surfaceClass} rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4`}
               >
                 {/* Header Row */}
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <div
                       className="w-8 h-8 rounded-xl neu-inset flex items-center justify-center shrink-0 bg-white/60"
                       style={{
@@ -354,7 +590,7 @@ export default function YourDataPage() {
                   </div>
 
                   <span
-                    className={`neu-pill px-3 py-1 text-xs font-extrabold border ${signal.ratingColor}`}
+                    className={`neu-pill px-3 py-1 text-xs font-extrabold border whitespace-nowrap shrink-0 ${signal.ratingColor}`}
                   >
                     {signal.rating}
                   </span>
@@ -402,9 +638,9 @@ export default function YourDataPage() {
         <button
           type="button"
           onClick={handleDownloadReport}
-          className="neu-btn-primary neu-pill px-5 py-3 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-md shrink-0 cursor-pointer"
+          className="neu-btn-primary neu-pill min-h-[48px] w-full sm:w-auto px-5 py-3 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-md shrink-0 cursor-pointer"
         >
-          <Download className="w-4 h-4" />
+          <Download className="w-4 h-4 shrink-0" />
           <span>Download My Credit Report (PDF)</span>
         </button>
       </div>

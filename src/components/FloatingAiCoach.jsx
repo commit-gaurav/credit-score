@@ -56,7 +56,7 @@ export default function FloatingAiCoach() {
         {
           id: 'welcome',
           sender: 'coach',
-          text: `Namaste ${applicantName}! I am your AltScore AI Coach. Your alternative credit score is currently ${score}/900 (${riskTier} Tier) with an assessed ₹${microLine.toLocaleString('en-IN')} micro-line. How can I help you strengthen your credit readiness today?`,
+          text: `Namaste ${applicantName}! I am your CredMitra AI Coach. Your alternative credit score is currently ${score}/900 (${riskTier} Tier) with an assessed ₹${microLine.toLocaleString('en-IN')} micro-line. How can I help you strengthen your credit readiness today?`,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         },
       ]);
@@ -141,11 +141,11 @@ export default function FloatingAiCoach() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.85, y: 12 }}
             transition={{ duration: 0.25 }}
-            className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-30 select-none"
+            className="fixed bottom-24 right-4 sm:bottom-6 sm:right-6 z-30 select-none"
           >
             <button
               onClick={() => setIsOpen(true)}
-              className="neu-btn neu-pill px-4 sm:px-5 py-2.5 sm:py-3.5 flex items-center gap-2.5 shadow-xl border border-white/90 bg-[#E6E4DF] text-text-main group hover:border-accent-blue/50"
+              className="neu-btn neu-pill min-h-[48px] px-4 sm:px-5 py-2.5 sm:py-3.5 flex items-center justify-center gap-2.5 shadow-xl border border-white/90 bg-[#E6E4DF] text-text-main group hover:border-accent-blue/50"
             >
               {/* Pulsing Emerald Readiness Dot */}
               <span className="relative flex h-2.5 w-2.5">
@@ -199,7 +199,7 @@ export default function FloatingAiCoach() {
                   </div>
                   <div>
                     <h3 className="text-xs sm:text-sm font-extrabold text-text-main flex items-center gap-1.5">
-                      <span>AltScore AI Financial Coach</span>
+                      <span>CredMitra AI Coach</span>
                       <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                     </h3>
                     <p className="text-[10px] text-text-muted">

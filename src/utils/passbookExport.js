@@ -257,7 +257,7 @@ export function generateBankAppealHtml({
     <!-- Header Bar -->
     <div class="header-bar">
       <div class="logo-area">
-        <h1>AltScore AI</h1>
+        <h1>CredMitra</h1>
         <p>Verified Alternative Credit Readiness & Cash-Flow Self-Advocacy Memorandum</p>
       </div>
       <div class="meta-box">
@@ -375,14 +375,29 @@ export function generateBankAppealHtml({
 }
 
 /**
- * Triggers a client-side browser download of the generated HTML passbook file.
+ * Triggers a client-side download of the generated HTML passbook file.
+ * On Android WebView, uses native Share/Save-to-Files when supported so offline exports work cleanly.
  */
-export function downloadPassbookFile(htmlContent, filename = 'AltScore_Bank_Appeal_Passbook.html') {
+export async function downloadPassbookFile(htmlContent, filename = 'CredMitra_Bank_Appeal_Passbook.html') {
+  const safeName = filename.endsWith('.html') ? filename : `${filename.replace(/[^a-zA-Z0-9]/g, '_')}_Passbook.html`;
   const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+
+  if (typeof navigator !== 'undefined' && navigator.canShare) {
+    try {
+      const file = new File([blob], safeName, { type: 'text/html' });
+      if (navigator.canShare({ files: [file] }) && /android/i.test(navigator.userAgent)) {
+        await navigator.share({ files: [file], title: 'CredMitra Bank Appeal Passbook' });
+        return;
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = filename;
+  link.download = safeName;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

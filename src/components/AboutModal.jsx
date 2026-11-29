@@ -8,19 +8,19 @@ export default function AboutModal({ isOpen, onClose }) {
     <ModalContainer
       isOpen={isOpen}
       onClose={onClose}
-      title="About AltScore AI"
+      title="About CredMitra"
       subtitle="Explainable Alternative Credit Intelligence Platform"
       icon={ShieldCheck}
       maxWidth="max-w-xl"
     >
-      <div className="p-6 sm:p-7 flex flex-col gap-5 select-none overflow-y-auto max-h-[82vh]">
+      <div className="p-5 sm:p-7 flex flex-col gap-5 select-none overflow-y-auto max-h-[82vh]">
         {/* Core Methodology Description */}
         <div className="text-xs sm:text-sm text-text-main leading-relaxed flex flex-col gap-3">
           <p>
-            <strong>AltScore AI</strong> is a consumer self-advocacy and alternative credit evaluation engine designed for thin-file borrowers, gig economy couriers, street shopkeepers, and independent contractors.
+            <strong>CredMitra</strong> is a consumer self-advocacy and alternative credit evaluation engine designed for thin-file borrowers, gig economy couriers, street shopkeepers, and independent contractors.
           </p>
           <p className="text-text-muted">
-            Unlike traditional credit bureaus that routinely reject applicants with no formal CIBIL history, AltScore AI analyzes <strong>6 months of periodic digital cash flow</strong> to assess real-world debt settlement capability.
+            Unlike traditional credit bureaus that routinely reject applicants with no formal CIBIL history, CredMitra analyzes <strong>6 months of periodic digital cash flow</strong> to assess real-world debt settlement capability.
           </p>
         </div>
 
@@ -86,9 +86,9 @@ export default function AboutModal({ isOpen, onClose }) {
           <button
             type="button"
             onClick={() => generateMethodologyPDF()}
-            className="neu-btn-primary neu-pill px-4 py-2.5 text-xs font-black flex items-center justify-center gap-1.5 shadow-sm shrink-0 w-full sm:w-auto cursor-pointer"
+            className="neu-btn-primary neu-pill min-h-[48px] px-4 py-2.5 text-xs font-black flex items-center justify-center gap-1.5 shadow-sm shrink-0 w-full sm:w-auto cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5" />
+            <Download className="w-3.5 h-3.5 shrink-0" />
             <span>Download Methodology (PDF)</span>
           </button>
         </div>
@@ -98,7 +98,7 @@ export default function AboutModal({ isOpen, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="neu-btn neu-pill px-5 py-2 text-xs font-extrabold text-accent-blue bg-canvas cursor-pointer"
+            className="neu-btn neu-pill min-h-[44px] w-full sm:w-auto px-5 py-2 text-xs font-extrabold text-accent-blue bg-canvas cursor-pointer"
           >
             Got it, close
           </button>

@@ -141,9 +141,16 @@
   border: 1px dashed rgba(59, 103, 144, 0.35);
 }
 
-.neu-pill {
-  border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.6);
+@layer components {
+  .neu-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.2;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+  }
 }
 
 /* Custom subtle scrollbar */

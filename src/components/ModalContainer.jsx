@@ -71,20 +71,20 @@ export default function ModalContainer({
           >
             {/* Header if title is provided */}
             {title && (
-              <div className="px-5 sm:px-6 py-4 border-b border-black/10 flex items-center justify-between bg-canvas/80 shrink-0">
-                <div className="flex items-center gap-2.5 sm:gap-3">
+              <div className="px-4 sm:px-6 py-4 border-b border-black/10 flex flex-wrap items-start sm:items-center justify-between gap-3 bg-canvas/80 shrink-0">
+                <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                   {Icon && (
                     <div className="w-10 h-10 rounded-xl neu-inset flex items-center justify-center text-accent-blue shrink-0">
                       <Icon className="w-5 h-5 text-accent-blue" />
                     </div>
                   )}
-                  <div>
-                    <h3 className="text-base sm:text-lg font-black text-text-main flex items-center gap-2">
-                      <span>{title}</span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-base sm:text-lg font-black text-text-main flex flex-wrap items-center gap-2">
+                      <span className="leading-snug">{title}</span>
                       {badge}
                     </h3>
                     {subtitle && (
-                      <p className="text-xs text-text-muted mt-0.5">
+                      <p className="text-xs text-text-muted mt-0.5 leading-snug">
                         {subtitle}
                       </p>
                     )}
@@ -92,13 +92,13 @@ export default function ModalContainer({
                 </div>
 
                 {/* Header Action Controls */}
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0 ml-auto">
                   {headerActions}
                   {onClose && (
                     <button
                       type="button"
                       onClick={onClose}
-                      className="w-9 h-9 rounded-full neu-btn flex items-center justify-center text-text-muted hover:text-text-main transition-colors ml-1 cursor-pointer"
+                      className="w-10 h-10 rounded-full neu-btn flex items-center justify-center text-text-muted hover:text-text-main transition-colors cursor-pointer shrink-0"
                       title="Close"
                       aria-label="Close modal"
                     >

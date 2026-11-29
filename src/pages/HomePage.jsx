@@ -192,11 +192,11 @@ export default function HomePage() {
 
   const handleDownloadPassbook = () => {
     const html = generateCurrentPassbookHtml();
-    downloadPassbookFile(html, `AltScore_Passbook_${firstName}.html`);
+    downloadPassbookFile(html, `CredMitra_Passbook_${firstName}.html`);
   };
 
   return (
-    <div className="flex flex-col gap-8 w-full select-none pb-24 md:pb-12 max-w-6xl mx-auto">
+    <div className="flex flex-col gap-8 w-full select-none pb-28 md:pb-12 max-w-6xl mx-auto">
       {/* =========================================================================
           STATE A: NO DATA UPLOADED YET (OR RE-UPLOAD MODAL OPEN)
          ========================================================================= */}
@@ -219,8 +219,8 @@ export default function HomePage() {
           <div className="w-full max-w-2xl neu-raised rounded-[26px] p-6 sm:p-8 border border-white/80 shadow-xl flex flex-col gap-6 bg-[#E6E4DF]">
             {/* Clean Primary Focus: Statement Upload Dropzone */}
             <div className="flex flex-col gap-4">
-              <div className="flex items-center justify-between">
-                <div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0 flex-1">
                   <h2 className="text-sm sm:text-base font-black text-text-main">
                     Upload 6-Month Bank Statement
                   </h2>
@@ -228,7 +228,7 @@ export default function HomePage() {
                     Evaluates official CSV or PDF transaction turnover 100% on-device
                   </p>
                 </div>
-                <span className="neu-pill px-2.5 py-0.5 text-[10px] font-bold text-accent-blue bg-blue-50/70 border border-blue-200/50">
+                <span className="neu-pill px-3 py-1 text-[10px] font-bold text-accent-blue bg-blue-50/70 border border-blue-200/50 whitespace-nowrap shrink-0">
                   CSV / PDF
                 </span>
               </div>
@@ -354,8 +354,8 @@ export default function HomePage() {
           </div>
 
           {/* Trust Reassurance Pill */}
-          <div className="neu-pill px-4 py-1.5 text-xs font-bold text-emerald-800 bg-emerald-50/80 border border-emerald-500/30 flex items-center gap-2 shadow-xs">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+          <div className="neu-pill px-4 py-2 text-xs font-bold text-emerald-800 bg-emerald-50/80 border border-emerald-500/30 inline-flex items-center justify-center gap-2 shadow-xs text-center max-w-full">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>100% On-Device • Zero Cloud Exposure • PII Scrubbed Locally</span>
           </div>
         </div>
@@ -369,8 +369,8 @@ export default function HomePage() {
             {/* Card 1: Credit Score (Slate Blue Tinted Surface) */}
             <div className="neu-surface-slate rounded-2xl p-5 flex flex-col justify-between gap-3 relative overflow-hidden">
               <div className="absolute top-0 left-0 right-0 h-1 bg-[#2F5D8A]" />
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-8 h-8 rounded-xl neu-inset flex items-center justify-center text-[#2F5D8A] bg-white/60 shrink-0">
                     <CreditCard className="w-4 h-4 text-[#2F5D8A]" />
                   </div>
@@ -381,27 +381,27 @@ export default function HomePage() {
 
                 {hasChanged && scoreDelta !== 0 ? (
                   <span
-                    className={`neu-pill px-2.5 py-0.5 text-xs font-black flex items-center gap-1 ${
+                    className={`neu-pill px-3 py-1 text-xs font-black inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 ${
                       scoreDelta > 0
                         ? 'text-[#3F6F58] bg-[#DFE5DF] border border-[#3F6F58]/40'
                         : 'text-[#B85D40] bg-[#EAE0DC] border border-[#B85D40]/40'
                     }`}
                   >
                     {scoreDelta > 0 ? (
-                      <TrendingUp className="w-3.5 h-3.5 text-[#3F6F58]" />
+                      <TrendingUp className="w-3.5 h-3.5 text-[#3F6F58] shrink-0" />
                     ) : (
-                      <TrendingDown className="w-3.5 h-3.5 text-[#B85D40]" />
+                      <TrendingDown className="w-3.5 h-3.5 text-[#B85D40] shrink-0" />
                     )}
                     <span>{scoreDelta > 0 ? `+${scoreDelta}` : scoreDelta} pts</span>
                   </span>
                 ) : (
-                  <span className="neu-pill px-2 py-0.5 text-[10px] font-semibold text-text-muted bg-white/60">
+                  <span className="neu-pill px-3 py-1 text-[10px] font-semibold text-text-muted bg-white/60 whitespace-nowrap shrink-0">
                     Baseline
                   </span>
                 )}
               </div>
 
-              <div className="flex items-baseline justify-between mt-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 mt-1">
                 <div className="flex items-baseline gap-1.5">
                   <RollingNumber
                     value={score}
@@ -411,7 +411,7 @@ export default function HomePage() {
                   <span className="text-sm font-bold text-text-muted">/ 900</span>
                 </div>
 
-                <span className={`neu-pill px-3 py-1 text-xs font-black border ${riskTierColor}`}>
+                <span className={`neu-pill px-3 py-1 text-xs font-black border whitespace-nowrap shrink-0 ${riskTierColor}`}>
                   {riskTierLabel}
                 </span>
               </div>
@@ -436,8 +436,8 @@ export default function HomePage() {
             {/* Card 2: Loan Eligibility & Pre-Approved Limit (Sage Green Tinted Surface) */}
             <div className="neu-surface-sage rounded-2xl p-5 flex flex-col justify-between gap-3 relative overflow-hidden">
               <div className="absolute top-0 left-0 right-0 h-1 bg-[#3F6F58]" />
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-8 h-8 rounded-xl neu-inset flex items-center justify-center text-[#3F6F58] bg-white/60 shrink-0">
                     <IndianRupee className="w-4 h-4 text-[#3F6F58]" />
                   </div>
@@ -445,19 +445,19 @@ export default function HomePage() {
                     Loan Eligibility & Limit
                   </span>
                 </div>
-                <span className="neu-pill px-2.5 py-0.5 text-[10px] font-bold text-[#3F6F58] bg-[#DFE5DF] border border-[#3F6F58]/30">
+                <span className="neu-pill px-3 py-1 text-[10px] font-bold text-[#3F6F58] bg-[#DFE5DF] border border-[#3F6F58]/30 whitespace-nowrap shrink-0">
                   Instant Facility
                 </span>
               </div>
 
-              <div className="flex items-baseline justify-between mt-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 mt-1">
                 <RollingNumber
                   value={microLine}
                   format={(v) => '₹' + Math.round(v).toLocaleString('en-IN')}
                   className="text-3xl sm:text-4xl font-black text-text-main"
                 />
 
-                <span className={`neu-pill px-3 py-1 text-xs font-black border ${eligibility.color}`}>
+                <span className={`neu-pill px-3 py-1 text-xs font-black border whitespace-nowrap shrink-0 ${eligibility.color}`}>
                   {eligibility.label}
                 </span>
               </div>
@@ -470,8 +470,8 @@ export default function HomePage() {
             {/* Card 3: Repayment Probability (Warm Ochre Tinted Surface) */}
             <div className="neu-surface-ochre rounded-2xl p-5 flex flex-col justify-between gap-3 relative overflow-hidden">
               <div className="absolute top-0 left-0 right-0 h-1 bg-[#B87D28]" />
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-8 h-8 rounded-xl neu-inset flex items-center justify-center text-[#B87D28] bg-white/60 shrink-0">
                     <Activity className="w-4 h-4 text-[#B87D28]" />
                   </div>
@@ -479,7 +479,7 @@ export default function HomePage() {
                     Repayment Probability
                   </span>
                 </div>
-                <span className="neu-pill px-2.5 py-0.5 text-[10px] font-bold text-[#B87D28] bg-[#EAE4D7] border border-[#B87D28]/30">
+                <span className="neu-pill px-3 py-1 text-[10px] font-bold text-[#B87D28] bg-[#EAE4D7] border border-[#B87D28]/30 whitespace-nowrap shrink-0">
                   Calibrated Sigmoid
                 </span>
               </div>
@@ -504,12 +504,12 @@ export default function HomePage() {
             {/* Left Column: Loan Decision Summary Card */}
             <div className="neu-raised rounded-[22px] p-6 sm:p-7 border border-white/70 flex flex-col justify-between gap-5 bg-[#E6E4DF]">
               <div>
-                <div className="flex items-center justify-between pb-3 border-b border-black/5">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl neu-inset flex items-center justify-center text-accent-blue">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-black/5">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-9 h-9 rounded-xl neu-inset flex items-center justify-center text-accent-blue shrink-0">
                       <ShieldCheck className="w-5 h-5 text-accent-blue" />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <h3 className="text-base sm:text-lg font-black text-text-main">
                         Loan Decision Summary
                       </h3>
@@ -518,7 +518,7 @@ export default function HomePage() {
                       </p>
                     </div>
                   </div>
-                  <span className="neu-pill px-2.5 py-0.5 text-[10px] font-bold text-accent-blue bg-blue-50">
+                  <span className="neu-pill px-3 py-1 text-[10px] font-bold text-accent-blue bg-blue-50 whitespace-nowrap shrink-0">
                     {decision.badge}
                   </span>
                 </div>
@@ -558,10 +558,10 @@ export default function HomePage() {
               {/* Primary Action Button to Dedicated Loan Page & Goal Planner */}
               <NavLink
                 to="/loan"
-                className="neu-btn-primary neu-pill py-3 px-5 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm mt-1"
+                className="neu-btn-primary neu-pill min-h-[48px] py-3 px-5 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm mt-1 text-center"
               >
                 <span>View Full Loan Details & Goal Planner</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 shrink-0" />
               </NavLink>
             </div>
 
@@ -572,12 +572,12 @@ export default function HomePage() {
           </div>
 
           {/* BOTTOM COMPACT BAR: QUICK ACTION CARDS */}
-          <div className="neu-raised rounded-2xl p-4 sm:p-5 border border-white/70 flex flex-col sm:flex-row items-center justify-between gap-4 bg-[#E6E4DF]">
-            <div className="flex items-center gap-3">
+          <div className="neu-raised rounded-2xl p-4 sm:p-5 border border-white/70 flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-[#E6E4DF]">
+            <div className="flex items-center gap-3 w-full lg:w-auto">
               <div className="w-10 h-10 rounded-xl neu-inset flex items-center justify-center text-accent-blue shrink-0">
                 <FileText className="w-5 h-5" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <span className="text-xs sm:text-sm font-extrabold text-text-main block">
                   Bank Appeal Credit Passbook
                 </span>
@@ -587,35 +587,35 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5 w-full sm:w-auto">
+            <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
               <button
                 type="button"
                 onClick={() => setIsReuploadOpen(true)}
-                className="neu-btn neu-pill flex-1 sm:flex-none px-4 py-2.5 text-xs font-bold text-text-main bg-canvas flex items-center justify-center gap-1.5"
+                className="neu-btn neu-pill min-h-[48px] px-4 py-2.5 text-xs font-bold text-text-main bg-canvas flex items-center justify-center gap-2 text-center cursor-pointer"
                 title="Upload an updated 6-month bank statement"
               >
-                <UploadCloud className="w-3.5 h-3.5 text-accent-blue" />
+                <UploadCloud className="w-4 h-4 text-accent-blue shrink-0" />
                 <span>Upload Updated Statement</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleOpenPrintModal}
-                className="neu-btn neu-pill flex-1 sm:flex-none px-4 py-2.5 text-xs font-bold text-accent-blue bg-canvas flex items-center justify-center gap-1.5 cursor-pointer"
+                className="neu-btn neu-pill min-h-[48px] px-4 py-2.5 text-xs font-bold text-accent-blue bg-canvas flex items-center justify-center gap-2 text-center cursor-pointer"
                 title="Preview printable credit memorandum"
               >
-                <Printer className="w-3.5 h-3.5" />
+                <Printer className="w-4 h-4 shrink-0" />
                 <span>Preview Passbook</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleDownloadUserReport}
-                className="neu-btn-primary neu-pill flex-1 sm:flex-none px-4 py-2.5 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+                className="neu-btn-primary neu-pill min-h-[48px] px-5 py-2.5 text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm text-center cursor-pointer"
                 title="Download official PDF report"
               >
-                <Download className="w-3.5 h-3.5" />
-                <span>Download My Credit Report (PDF)</span>
+                <Download className="w-4 h-4 shrink-0" />
+                <span>Download Credit Report (PDF)</span>
               </button>
             </div>
           </div>

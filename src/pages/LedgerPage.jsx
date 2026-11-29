@@ -146,25 +146,25 @@ export default function LedgerPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `AltScore_Ledger_${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `CredMitra_Ledger_${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   };
 
   return (
-    <div className="flex flex-col gap-6 sm:gap-8 w-full max-w-7xl mx-auto select-none pb-24 md:pb-12">
+    <div className="flex flex-col gap-6 sm:gap-8 w-full max-w-7xl mx-auto select-none pb-28 md:pb-12">
       {/* 1. Page Header */}
       <div className="neu-raised rounded-2xl sm:rounded-[24px] p-5 sm:p-7 border border-white/70 bg-[#E6E4DF] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
+        <div className="flex items-start sm:items-center gap-3.5 min-w-0">
           <div className="w-12 h-12 rounded-2xl neu-inset flex items-center justify-center text-accent-blue shrink-0">
             <Layers className="w-6 h-6 text-accent-blue" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-lg sm:text-xl md:text-2xl font-black text-text-main tracking-tight">
                 6-Month Periodic Activity Ledger
               </h1>
-              <span className="neu-pill px-2.5 py-0.5 text-[10px] font-bold text-accent-blue bg-blue-50/70 border border-blue-200/50">
+              <span className="neu-pill px-3 py-1 text-[10px] font-bold text-accent-blue bg-blue-50/70 border border-blue-200/50 whitespace-nowrap shrink-0">
                 Verified Records
               </span>
             </div>
@@ -174,20 +174,20 @@ export default function LedgerPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto shrink-0">
           <NavLink
             to="/your-data"
-            className="neu-btn neu-pill px-4 py-2 text-xs font-bold text-text-muted hover:text-text-main flex items-center gap-1.5 bg-canvas"
+            className="neu-btn neu-pill min-h-[44px] flex-1 sm:flex-none px-4 py-2 text-xs font-bold text-text-muted hover:text-text-main flex items-center justify-center gap-1.5 bg-canvas"
           >
             <span>Your Data</span>
-            <ChevronRight className="w-3.5 h-3.5" />
+            <ChevronRight className="w-3.5 h-3.5 shrink-0" />
           </NavLink>
 
           <NavLink
             to="/"
-            className="neu-btn neu-pill px-4 py-2 text-xs font-bold text-accent-blue flex items-center gap-1.5 bg-canvas"
+            className="neu-btn neu-pill min-h-[44px] flex-1 sm:flex-none px-4 py-2 text-xs font-bold text-accent-blue flex items-center justify-center gap-1.5 bg-canvas"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
             <span>Back to Home</span>
           </NavLink>
         </div>
@@ -298,7 +298,7 @@ export default function LedgerPage() {
         </div>
 
         {/* Filter Pills with Cohesive Earthy Accent Colors */}
-        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-full neu-inset self-start md:self-auto bg-[#CFD4CE]/60">
+        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 p-1.5 rounded-2xl sm:rounded-full neu-inset w-full md:w-auto bg-[#CFD4CE]/60">
           {[
             { id: 'ALL', label: 'All Records', activeClass: 'bg-[#2F5D8A] text-[#FAF8F5] shadow-xs' },
             { id: 'INCOME', label: 'Periodic Income', activeClass: 'bg-[#3F6F58] text-[#FAF8F5] shadow-xs' },
@@ -309,7 +309,7 @@ export default function LedgerPage() {
               key={tab.id}
               type="button"
               onClick={() => setCategoryFilter(tab.id)}
-              className={`px-3 py-1.5 rounded-full text-xs font-black transition-all ${
+              className={`px-3 py-1.5 rounded-full text-xs font-black transition-all text-center whitespace-nowrap ${
                 categoryFilter === tab.id
                   ? `${tab.activeClass} font-black`
                   : 'text-[#575D66] hover:text-[#1C2026] hover:bg-white/40 font-bold'
@@ -321,11 +321,11 @@ export default function LedgerPage() {
         </div>
 
         {/* Sort & Export Actions */}
-        <div className="flex items-center gap-2 self-start md:self-auto">
+        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
           <select
             value={sortOrder}
             onChange={(e) => setSortOrder(e.target.value)}
-            className="neu-inset rounded-xl px-3 py-2 text-xs font-bold text-text-main bg-stone-100/60 focus:outline-none border border-white/40 cursor-pointer"
+            className="neu-inset rounded-xl min-h-[44px] flex-1 sm:flex-none px-3 py-2 text-xs font-bold text-text-main bg-stone-100/60 focus:outline-none border border-white/40 cursor-pointer"
           >
             <option value="NEWEST">Newest First</option>
             <option value="OLDEST">Oldest First</option>
@@ -337,11 +337,11 @@ export default function LedgerPage() {
             type="button"
             onClick={handleExportCsv}
             disabled={filteredTransactions.length === 0}
-            className="neu-btn neu-pill px-3.5 py-2 text-xs font-extrabold text-accent-blue bg-canvas flex items-center gap-1.5 border border-white/60 shadow-xs cursor-pointer disabled:opacity-50"
+            className="neu-btn neu-pill min-h-[44px] px-4 py-2 text-xs font-extrabold text-accent-blue bg-canvas flex items-center justify-center gap-1.5 border border-white/60 shadow-xs cursor-pointer disabled:opacity-50 shrink-0"
             title="Export filtered records to CSV"
           >
-            <Download className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Export CSV</span>
+            <Download className="w-3.5 h-3.5 shrink-0" />
+            <span>Export CSV</span>
           </button>
         </div>
       </div>
@@ -548,18 +548,18 @@ export default function LedgerPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
           <NavLink
             to="/your-data"
-            className="neu-btn neu-pill flex-1 sm:flex-none px-4 py-2 text-xs font-bold text-accent-blue bg-canvas flex items-center justify-center gap-1.5"
+            className="neu-btn neu-pill min-h-[48px] px-4 py-2.5 text-xs font-bold text-accent-blue bg-canvas flex items-center justify-center gap-1.5"
           >
             <span>View Health Signals</span>
-            <ChevronRight className="w-3.5 h-3.5" />
+            <ChevronRight className="w-3.5 h-3.5 shrink-0" />
           </NavLink>
 
           <NavLink
             to="/"
-            className="neu-btn-primary neu-pill flex-1 sm:flex-none px-4 py-2 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm"
+            className="neu-btn-primary neu-pill min-h-[48px] px-4 py-2.5 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm"
           >
             <span>Go to Dashboard</span>
           </NavLink>

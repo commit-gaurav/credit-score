@@ -1,6 +1,33 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { Capacitor } from '@capacitor/core';
 import { MODEL_WEIGHTS, FEATURE_INFO } from './creditEngine.js';
+
+/**
+ * Offline-safe PDF export helper:
+ * - On Website: runs standard doc.save(filename).
+ * - On Android WebView: blob downloads can silently fail in WebView, so uses Android's
+ *   native Share / Save-to-Files sheet when available (100% offline), falling back to doc.save().
+ */
+async function saveGeneratedPdf(doc, filename) {
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const pdfBlob = doc.output('blob');
+      const file = new File([pdfBlob], filename, { type: 'application/pdf' });
+      if (typeof navigator !== 'undefined' && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: filename.replace(/_/g, ' '),
+        });
+        return;
+      }
+    } catch (err) {
+      // Ignore user dismissing the share sheet; otherwise fall back to doc.save()
+      if (err?.name === 'AbortError') return;
+    }
+  }
+  doc.save(filename);
+}
 
 /**
  * Palette configuration for AltScore AI branded PDFs.
@@ -67,7 +94,7 @@ export function generateUserReportPDF(data = {}) {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(16);
   doc.setTextColor(...PDF_COLORS.primary);
-  doc.text('AltScore AI', margin + 6, 19);
+  doc.text('CredMitra', margin + 6, 19);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
@@ -440,11 +467,11 @@ export function generateUserReportPDF(data = {}) {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7);
   doc.setTextColor(...PDF_COLORS.muted);
-  doc.text('AltScore AI • Alternative Credit Intelligence • 100% On-Device Client Security', margin, pageHeight - 8);
+  doc.text('CredMitra • Alternative Credit Intelligence • 100% On-Device Client Security', margin, pageHeight - 8);
   doc.text('Page 1 of 1 • Certified Client Report', pageWidth - margin, pageHeight - 8, { align: 'right' });
 
-  // Save PDF file to client device
-  doc.save(`AltScore_Credit_Report_${cleanName}.pdf`);
+  // Save PDF file to client device (supports offline Android Share/Save sheet + Web download)
+  saveGeneratedPdf(doc, `CredMitra_Credit_Report_${cleanName}.pdf`);
   return doc;
 }
 
@@ -481,7 +508,7 @@ export function generateMethodologyPDF() {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(15);
   doc.setTextColor(...PDF_COLORS.primary);
-  doc.text('AltScore AI — Technical Specifications & Scoring Guide', margin + 6, 19);
+  doc.text('CredMitra — Technical Specifications & Scoring Guide', margin + 6, 19);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8.5);
@@ -513,7 +540,7 @@ export function generateMethodologyPDF() {
   doc.setFontSize(8);
   doc.setTextColor(...PDF_COLORS.muted);
   const p1 = doc.splitTextToSize(
-    'Over 190 million Indian gig couriers, street merchants, and independent creators are routinely rejected by traditional credit bureaus (CIBIL/Equifax) due to a lack of formal payslips or legacy credit histories ("thin-file" penalty). AltScore AI eliminates this barrier by evaluating 6 months of periodic digital banking transaction turnover strictly on-device in browser memory, eliminating third-party data broker exposure.',
+    'Over 190 million Indian gig couriers, street merchants, and independent creators are routinely rejected by traditional credit bureaus (CIBIL/Equifax) due to a lack of formal payslips or legacy credit histories ("thin-file" penalty). CredMitra eliminates this barrier by evaluating 6 months of periodic digital banking transaction turnover strictly on-device in browser memory, eliminating third-party data broker exposure.',
     contentWidth
   );
   doc.text(p1, margin, yPos + 5);
@@ -683,7 +710,7 @@ export function generateMethodologyPDF() {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7);
   doc.setTextColor(...PDF_COLORS.muted);
-  doc.text('AltScore AI • Scoring Methodology & Mathematical Calibration', margin, pageHeight - 8);
+  doc.text('CredMitra • Scoring Methodology & Mathematical Calibration', margin, pageHeight - 8);
   doc.text('Page 1 of 2', pageWidth - margin, pageHeight - 8, { align: 'right' });
 
   // ===========================================================================
@@ -766,7 +793,7 @@ export function generateMethodologyPDF() {
   doc.setFontSize(8);
   doc.setTextColor(...PDF_COLORS.muted);
   const fairnessText = doc.splitTextToSize(
-    'Under globally recognized fair lending standards (Equal Credit Opportunity Act & India DPDP Act), algorithmic credit scoring models must satisfy the Four-Fifths Rule: the approval rate for any protected demographic or thin-file cohort must not be less than 80% (0.80) of the highest cohort rate. AltScore AI meets and exceeds this threshold across all evaluated segments:',
+    'Under globally recognized fair lending standards (Equal Credit Opportunity Act & India DPDP Act), algorithmic credit scoring models must satisfy the Four-Fifths Rule: the approval rate for any protected demographic or thin-file cohort must not be less than 80% (0.80) of the highest cohort rate. CredMitra meets and exceeds this threshold across all evaluated segments:',
     contentWidth
   );
   doc.text(fairnessText, margin, yPos + 4.5);
@@ -837,9 +864,9 @@ export function generateMethodologyPDF() {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7);
   doc.setTextColor(...PDF_COLORS.muted);
-  doc.text('AltScore AI • Measurement Techniques & Algorithmic Fairness Guide', margin, pageHeight - 8);
+  doc.text('CredMitra • Measurement Techniques & Algorithmic Fairness Guide', margin, pageHeight - 8);
   doc.text('Page 2 of 2 • Official Technical Specification', pageWidth - margin, pageHeight - 8, { align: 'right' });
 
-  doc.save('AltScore_Scoring_Methodology_Guide.pdf');
+  saveGeneratedPdf(doc, 'CredMitra_Scoring_Methodology_Guide.pdf');
   return doc;
 }

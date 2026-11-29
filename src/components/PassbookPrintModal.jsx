@@ -12,13 +12,13 @@ export default function PassbookPrintModal({
   const handleDownload = () => {
     downloadPassbookFile(
       htmlContent,
-      `AltScore_Bank_Appeal_${applicantName.replace(/\s+/g, '_')}.html`
+      `CredMitra_Bank_Appeal_${applicantName.replace(/\s+/g, '_')}.html`
     );
   };
 
   const headerBadge = (
-    <span className="neu-pill px-2 py-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-500/30 flex items-center gap-1">
-      <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+    <span className="neu-pill px-2.5 py-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-500/30 inline-flex items-center justify-center gap-1 whitespace-nowrap">
+      <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
       <span>Print Ready</span>
     </span>
   );
@@ -27,10 +27,10 @@ export default function PassbookPrintModal({
     <button
       type="button"
       onClick={handleDownload}
-      className="neu-btn-primary neu-pill px-3.5 sm:px-4 py-2 text-xs font-black flex items-center gap-1.5 cursor-pointer shadow-sm"
+      className="neu-btn-primary neu-pill min-h-[44px] px-4 py-2 text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer shadow-sm whitespace-nowrap"
       title="Download Official Passbook File (.html)"
     >
-      <Download className="w-4 h-4" />
+      <Download className="w-4 h-4 shrink-0" />
       <span>Download Passbook</span>
     </button>
   );
