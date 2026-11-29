@@ -1,6 +1,6 @@
 // Matches the installed version in package.json / android build
-export const CURRENT_APP_VERSION = '2.0.0';
-export const CURRENT_VERSION_CODE = 1;
+export const CURRENT_APP_VERSION = '2.0.1';
+export const CURRENT_VERSION_CODE = 2;
 
 // Public GitHub Releases endpoint for AltScore AI
 const GITHUB_REPO = 'commit-gaurav/credit-score';
