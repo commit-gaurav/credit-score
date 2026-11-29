@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { CheckCircle2, AlertCircle } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { CreditProvider } from './context/CreditContext';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -25,10 +26,27 @@ function AppLayout() {
   const location = useLocation();
   const { isAuthenticated } = useAuth();
   const [isAboutOpen, setIsAboutOpen] = useState(false);
+  const [fileToast, setFileToast] = useState(null);
 
   const isLoginPage = location.pathname === '/login';
   // True only when built with build:app or running inside Capacitor Android
   const appMode = isAppTarget();
+
+  // Global download feedback toast for PDF, Passbook, and CSV exports
+  useEffect(() => {
+    let hideTimer;
+    const onFileSaved = (e) => {
+      if (!e?.detail) return;
+      setFileToast(e.detail);
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => setFileToast(null), 4000);
+    };
+    window.addEventListener('credmitra-file-saved', onFileSaved);
+    return () => {
+      window.removeEventListener('credmitra-file-saved', onFileSaved);
+      clearTimeout(hideTimer);
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-canvas text-text-main flex flex-col font-sans selection:bg-accent-blue selection:text-white overflow-x-hidden">
@@ -106,6 +124,26 @@ function AppLayout() {
 
       {/* About Modal */}
       <AboutModal isOpen={isAboutOpen} onClose={() => setIsAboutOpen(false)} />
+
+      {/* Global File Saved Toast Notification */}
+      {fileToast && (
+        <div className="fixed bottom-24 md:bottom-6 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-sm z-[60] pointer-events-none">
+          <div
+            className={`px-4 py-3 rounded-2xl shadow-xl border flex items-center gap-2.5 text-xs font-bold backdrop-blur-md ${
+              fileToast.success
+                ? 'bg-[#DFE5DF]/95 border-[#3F6F58]/40 text-[#1C2026]'
+                : 'bg-[#EAE0DC]/95 border-[#B85D40]/40 text-[#1C2026]'
+            }`}
+          >
+            {fileToast.success ? (
+              <CheckCircle2 className="w-4 h-4 text-[#3F6F58] shrink-0" />
+            ) : (
+              <AlertCircle className="w-4 h-4 text-[#B85D40] shrink-0" />
+            )}
+            <span className="leading-snug break-all">{fileToast.message}</span>
+          </div>
+        </div>
+      )}
 
       {/* Minimal DPDP Footer */}
       {!isLoginPage && <Footer />}

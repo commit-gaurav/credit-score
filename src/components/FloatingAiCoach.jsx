@@ -84,7 +84,7 @@ export default function FloatingAiCoach() {
 
     if (q.includes('bank') || q.includes('manager') || q.includes('passbook') || q.includes('show') || q.includes('appeal')) {
       return `When appealing to your Bank Branch Manager or NBFC Credit Officer:
-1. Click **Download My Credit Report (PDF)** to export your verified on-device borrower report.
+1. Click **Download Credit Report (PDF)** to export your borrower report.
 2. Direct the credit manager to **Section 1: Verified 6-Month Cash-Flow**, highlighting your total turnover and net operating surplus.
 3. Reference **Section 2: Verified Behavioral Health Signals**, showing that your cash flow meets the statistical 70%+ non-default threshold without requiring salary slips.`;
     }

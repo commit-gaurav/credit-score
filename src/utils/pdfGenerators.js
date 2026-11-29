@@ -1,32 +1,20 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { Capacitor } from '@capacitor/core';
 import { MODEL_WEIGHTS, FEATURE_INFO } from './creditEngine.js';
+import { saveFileToDevice } from '../native/fileExportBridge.js';
 
 /**
- * Offline-safe PDF export helper:
- * - On Website: runs standard doc.save(filename).
- * - On Android WebView: blob downloads can silently fail in WebView, so uses Android's
- *   native Share / Save-to-Files sheet when available (100% offline), falling back to doc.save().
+ * Cross-platform PDF export helper:
+ * - On Android App: saves directly into the phone's Downloads folder via FileExporterPlugin.
+ * - On Website: runs standard browser download.
  */
 async function saveGeneratedPdf(doc, filename) {
-  if (Capacitor.isNativePlatform()) {
-    try {
-      const pdfBlob = doc.output('blob');
-      const file = new File([pdfBlob], filename, { type: 'application/pdf' });
-      if (typeof navigator !== 'undefined' && navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          files: [file],
-          title: filename.replace(/_/g, ' '),
-        });
-        return;
-      }
-    } catch (err) {
-      // Ignore user dismissing the share sheet; otherwise fall back to doc.save()
-      if (err?.name === 'AbortError') return;
-    }
-  }
-  doc.save(filename);
+  const pdfBlob = doc.output('blob');
+  return saveFileToDevice({
+    filename,
+    mimeType: 'application/pdf',
+    data: pdfBlob,
+  });
 }
 
 /**
@@ -868,5 +856,239 @@ export function generateMethodologyPDF() {
   doc.text('Page 2 of 2 • Official Technical Specification', pageWidth - margin, pageHeight - 8, { align: 'right' });
 
   saveGeneratedPdf(doc, 'CredMitra_Scoring_Methodology_Guide.pdf');
+  return doc;
+}
+
+/**
+ * PDF 3: Formal Bank Appeal Credit Passbook (PDF)
+ * Saves directly into phone Downloads folder on Android or downloads on Web.
+ */
+export function generatePassbookPDF(data = {}) {
+  const doc = new jsPDF({
+    orientation: 'portrait',
+    unit: 'mm',
+    format: 'a4',
+  });
+
+  const applicantName = data.applicantName || 'Verified Borrower';
+  const cleanName = applicantName.replace(/[^a-zA-Z0-9]/g, '_');
+  const applicantRole = data.applicantRole || 'Alternative Credit Loan Applicant';
+  const accountNumber = data.accountNumber || 'HDFC Bank — A/c XX4321';
+  const score = data.score ?? 780;
+  const probability = data.probability ?? 0.88;
+  const riskTier = data.riskTier || 'Prime';
+  const microLine = data.microLine ?? 65000;
+  const interestRate = data.interestRate || '10.5% p.a.';
+  const tenure = data.tenure || '12–24 Months';
+  const metrics = data.metrics || {
+    incomeStability: 0.85,
+    billConsistency: 0.95,
+    paymentRegularity: 0.88,
+    liquidityBuffer: 2.8,
+  };
+  const transactions = data.transactions || [];
+
+  let totalInflow = 0;
+  let totalOutflow = 0;
+  let utilityCount = 0;
+  let onTimeUtilityCount = 0;
+
+  transactions.forEach((tx) => {
+    const amt = Number(tx.amount) || 0;
+    if (tx.type === 'Credit' || tx.category === 'Income') totalInflow += amt;
+    else if (tx.type === 'Debit') totalOutflow += amt;
+    if (tx.category === 'Utility Bill') {
+      utilityCount += 1;
+      const st = String(tx.status || '').toLowerCase();
+      if (st.includes('time') || st.includes('paid')) onTimeUtilityCount += 1;
+    }
+  });
+
+  const avgMonthlyInflow = Math.round(totalInflow / 6);
+  const netSurplus = totalInflow - totalOutflow;
+  const onTimePct = utilityCount > 0 ? Math.round((onTimeUtilityCount / utilityCount) * 100) : 100;
+
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const margin = 14;
+  const contentWidth = pageWidth - margin * 2;
+
+  // Header
+  doc.setFillColor(...PDF_COLORS.slateBlue);
+  doc.rect(margin, 12, 3, 16, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(16);
+  doc.setTextColor(...PDF_COLORS.primary);
+  doc.text('CredMitra — Bank Appeal Credit Passbook', margin + 6, 19);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.5);
+  doc.setTextColor(...PDF_COLORS.muted);
+  doc.text('Verified Alternative Credit Readiness & Cash-Flow Memorandum', margin + 6, 25);
+
+  const generatedDate = new Date().toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+  doc.setFontSize(8);
+  doc.text(`Date: ${generatedDate}`, pageWidth - margin, 19, { align: 'right' });
+  doc.text(`Ref: CM-PASS-${String(score)}`, pageWidth - margin, 25, { align: 'right' });
+
+  doc.setDrawColor(...PDF_COLORS.border);
+  doc.setLineWidth(0.4);
+  doc.line(margin, 31, pageWidth - margin, 31);
+
+  // Memo Block
+  let yPos = 36;
+  doc.setFillColor(...PDF_COLORS.cardBg);
+  doc.roundedRect(margin, yPos, contentWidth, 18, 2, 2, 'F');
+  doc.setDrawColor(...PDF_COLORS.slateBlue);
+  doc.rect(margin, yPos, 2, 18, 'F');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8);
+  doc.setTextColor(...PDF_COLORS.primary);
+  doc.text('TO: Branch Credit Manager / Underwriting Committee', margin + 5, yPos + 5.5);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(...PDF_COLORS.muted);
+  doc.text(
+    `SUBJECT: Loan Appeal — Verified 6-Month Cash Flow & Repayment Standing`,
+    margin + 5,
+    yPos + 10.5
+  );
+  doc.text(
+    `APPLICANT: ${applicantName} (${applicantRole}) | Account: ${accountNumber}`,
+    margin + 5,
+    yPos + 15
+  );
+
+  // 3 KPI Cards
+  yPos += 23;
+  const kpiW = (contentWidth - 8) / 3;
+  const kpis = [
+    { label: 'CREDIT SCORE', value: `${score} / 900`, sub: `${riskTier} Tier`, color: PDF_COLORS.slateBlue, bg: PDF_COLORS.slateBlueBg },
+    { label: 'REPAYMENT CONFIDENCE', value: `${(probability * 100).toFixed(1)}%`, sub: '6-Cycle Reliability', color: PDF_COLORS.ochre, bg: PDF_COLORS.ochreBg },
+    { label: 'ASSESSED CREDIT LINE', value: `INR ${microLine.toLocaleString('en-IN')}`, sub: `${interestRate} • ${tenure}`, color: PDF_COLORS.sage, bg: PDF_COLORS.sageBg },
+  ];
+
+  kpis.forEach((k, idx) => {
+    const x = margin + idx * (kpiW + 4);
+    doc.setFillColor(...k.bg);
+    doc.roundedRect(x, yPos, kpiW, 20, 2, 2, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7);
+    doc.setTextColor(...k.color);
+    doc.text(k.label, x + 3, yPos + 5);
+    doc.setFontSize(12);
+    doc.setTextColor(...PDF_COLORS.primary);
+    doc.text(k.value, x + 3, yPos + 12);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7);
+    doc.setTextColor(...PDF_COLORS.muted);
+    doc.text(k.sub, x + 3, yPos + 17);
+  });
+
+  // Section 1: Cash-Flow Metrics Table
+  yPos += 27;
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10.5);
+  doc.setTextColor(...PDF_COLORS.primary);
+  doc.text('1. Verified 6-Month Cash-Flow & Behavioral Summary', margin, yPos);
+
+  autoTable(doc, {
+    startY: yPos + 4,
+    head: [['Cash-Flow Dimension', 'Verified Metric', 'Underwriting Takeaway']],
+    body: [
+      ['Total Verified Inflow', `INR ${totalInflow.toLocaleString('en-IN')}`, 'Consistent local earnings and digital settlement velocity'],
+      ['Average Monthly Inflow', `INR ${avgMonthlyInflow.toLocaleString('en-IN')}/mo`, 'Recurring cash baseline supporting monthly EMI repayment'],
+      ['Total Verified Outflow', `INR ${totalOutflow.toLocaleString('en-IN')}`, 'Essential household, utility, and operational outflows'],
+      ['Net Operating Surplus', `INR ${netSurplus.toLocaleString('en-IN')}`, 'Positive retained surplus available for debt service'],
+      ['Income Stability', `${Math.round((metrics.incomeStability || 0) * 100)}%`, 'Low month-over-month income volatility'],
+      ['Bill Discipline', `${onTimePct}%`, 'Consistent on-time utility and telecom bill settlements'],
+      ['Emergency Cash Runway', `${Number(metrics.liquidityBuffer || 0).toFixed(1)} months`, 'Liquid savings buffer protecting repayment continuity'],
+    ],
+    margin: { left: margin, right: margin },
+    theme: 'plain',
+    headStyles: {
+      fillColor: PDF_COLORS.slateBlue,
+      textColor: [255, 255, 255],
+      fontStyle: 'bold',
+      fontSize: 8,
+      cellPadding: 2.8,
+    },
+    styles: {
+      font: 'helvetica',
+      fontSize: 7.5,
+      textColor: PDF_COLORS.primary,
+      cellPadding: 2.5,
+      lineColor: PDF_COLORS.border,
+      lineWidth: 0.1,
+    },
+    columnStyles: {
+      0: { fontStyle: 'bold', cellWidth: 44 },
+      1: { fontStyle: 'bold', cellWidth: 34, halign: 'right' },
+      2: { cellWidth: 'auto', textColor: PDF_COLORS.muted },
+    },
+    alternateRowStyles: { fillColor: PDF_COLORS.cardBg },
+  });
+
+  // Section 2: Sanitized Transaction Ledger
+  yPos = doc.lastAutoTable.finalY + 8;
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10.5);
+  doc.setTextColor(...PDF_COLORS.primary);
+  doc.text('2. Verified 6-Month Transaction Annexure (Sanitized)', margin, yPos);
+
+  const txRows = transactions.slice(0, 14).map((tx) => [
+    tx.date || '',
+    tx.description || '',
+    tx.category || 'General',
+    tx.type || '',
+    `${tx.type === 'Credit' ? '+' : '-'}INR ${(Number(tx.amount) || 0).toLocaleString('en-IN')}`,
+  ]);
+
+  autoTable(doc, {
+    startY: yPos + 4,
+    head: [['Date', 'Description', 'Category', 'Type', 'Amount']],
+    body: txRows,
+    margin: { left: margin, right: margin, bottom: 16 },
+    theme: 'plain',
+    headStyles: {
+      fillColor: PDF_COLORS.sage,
+      textColor: [255, 255, 255],
+      fontStyle: 'bold',
+      fontSize: 7.5,
+      cellPadding: 2.5,
+    },
+    styles: {
+      font: 'helvetica',
+      fontSize: 7,
+      textColor: PDF_COLORS.primary,
+      cellPadding: 2.2,
+      lineColor: PDF_COLORS.border,
+      lineWidth: 0.1,
+    },
+    columnStyles: {
+      0: { cellWidth: 22 },
+      1: { cellWidth: 'auto' },
+      2: { cellWidth: 28 },
+      3: { cellWidth: 16, halign: 'center' },
+      4: { cellWidth: 26, halign: 'right', fontStyle: 'bold' },
+    },
+    alternateRowStyles: { fillColor: PDF_COLORS.cardBg },
+  });
+
+  // Page footer
+  doc.setDrawColor(...PDF_COLORS.border);
+  doc.setLineWidth(0.3);
+  doc.line(margin, pageHeight - 12, pageWidth - margin, pageHeight - 12);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7);
+  doc.setTextColor(...PDF_COLORS.muted);
+  doc.text('CredMitra • Official Bank Appeal Credit Passbook', margin, pageHeight - 8);
+  doc.text(`Applicant: ${applicantName}`, pageWidth - margin, pageHeight - 8, { align: 'right' });
+
+  saveGeneratedPdf(doc, `CredMitra_Passbook_${cleanName}.pdf`);
   return doc;
 }

@@ -225,7 +225,7 @@ export default function HomePage() {
                     Upload 6-Month Bank Statement
                   </h2>
                   <p className="text-xs text-text-muted mt-0.5">
-                    Evaluates official CSV or PDF transaction turnover 100% on-device
+                    Evaluates official CSV or PDF bank statement turnover locally
                   </p>
                 </div>
                 <span className="neu-pill px-3 py-1 text-[10px] font-bold text-accent-blue bg-blue-50/70 border border-blue-200/50 whitespace-nowrap shrink-0">
@@ -353,7 +353,7 @@ export default function HomePage() {
             )}
           </div>
 
-          {/* Trust Reassurance Pill */}
+          {/* Trust Reassurance Pill (kept once on Home Page) */}
           <div className="neu-pill px-4 py-2 text-xs font-bold text-emerald-800 bg-emerald-50/80 border border-emerald-500/30 inline-flex items-center justify-center gap-2 shadow-xs text-center max-w-full">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>100% On-Device • Zero Cloud Exposure • PII Scrubbed Locally</span>
@@ -364,6 +364,13 @@ export default function HomePage() {
             STATE B: DASHBOARD VIEW (ONCE STATEMENT / SMS IS ANALYZED)
            ========================================================================= */
         <div className="flex flex-col gap-6 sm:gap-8 w-full">
+          {/* Single concise On-Device assurance pill for Dashboard */}
+          <div className="flex justify-start -mb-3">
+            <div className="neu-pill px-3.5 py-1.5 text-[11px] font-bold text-[#3F6F58] bg-[#DFE5DF]/90 border border-[#3F6F58]/30 inline-flex items-center justify-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#3F6F58] shrink-0" />
+              <span>100% On-Device • PII Scrubbed Locally</span>
+            </div>
+          </div>
           {/* TOP ROW: 3-CARD KPI STRIP (PC 3-cols, Phone stacked) */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
             {/* Card 1: Credit Score (Slate Blue Tinted Surface) */}

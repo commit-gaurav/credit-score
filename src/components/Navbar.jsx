@@ -43,9 +43,6 @@ export default function Navbar({ onOpenAbout }) {
                   <span className="text-[#1C2026]">Cred</span>
                   <span className="text-[#2F5D8A]">Mitra</span>
                 </span>
-                <span className="neu-pill px-2.5 py-0.5 text-[10px] font-extrabold text-[#2F5D8A] bg-[#DEE3E8] border border-[rgba(59,103,144,0.24)] hidden lg:inline-flex">
-                  On-Device
-                </span>
               </div>
               <span className="text-[11px] text-[#575D66] font-medium hidden sm:block leading-none">
                 Alternative Credit Intelligence

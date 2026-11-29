@@ -42,7 +42,7 @@ Sent from HDFCBK: INR 1,499.00 debited on 15-Dec-26 for Jio Broadband Recharge.`
       isOpen={isOpen}
       onClose={onClose}
       title="Paste Bank SMS or Email Alerts"
-      subtitle="Have 6 months of registered bank alerts saved? Paste them here for instant on-device evaluation."
+      subtitle="Have 6 months of registered bank alerts saved? Paste them here for instant evaluation."
       icon={MessageSquare}
       maxWidth="max-w-xl"
     >
@@ -119,7 +119,7 @@ Sent from HDFCBK: INR 1,499.00 debited on 15-Dec-26 for Jio Broadband Recharge.`
         {/* Trust Footnote */}
         <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#4F7A65] font-semibold pt-1">
           <CheckCircle2 className="w-3.5 h-3.5 text-[#4F7A65]" />
-          <span>100% In-Memory Evaluation • Zero Cloud Transmission</span>
+          <span>Automatic PII Masking • Private Local Processing</span>
         </div>
       </div>
     </ModalContainer>

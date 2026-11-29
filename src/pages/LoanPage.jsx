@@ -108,9 +108,6 @@ export default function LoanPage() {
               <h1 className="text-lg sm:text-xl md:text-2xl font-black text-text-main tracking-tight">
                 Loan Eligibility & Goal Planner
               </h1>
-              <span className="neu-pill px-3 py-1 text-[10px] font-bold text-accent-blue bg-blue-50/70 border border-blue-200/50 whitespace-nowrap shrink-0">
-                100% On-Device
-              </span>
             </div>
             <p className="text-xs sm:text-sm text-text-muted mt-1">
               Explore your pre-approved credit limits, calculate monthly EMIs, and plan target loan goals.
@@ -223,7 +220,7 @@ export default function LoanPage() {
               ₹0 <span className="text-xs font-bold text-[#3F6F58]">(Nil)</span>
             </span>
             <span className="text-[10px] text-[#3F6F58] font-semibold mt-1 block">
-              100% On-Device Verified
+              Transparent pricing
             </span>
           </div>
         </div>

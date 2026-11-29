@@ -12,12 +12,12 @@ export default function Footer() {
           <span>Alternative Credit Intelligence Platform</span>
         </div>
 
-        {/* Right: Version & Disclaimers */}
+        {/* Right: Version Info */}
         <div className="flex items-center gap-3">
           <span className="neu-pill neu-inset px-2.5 py-0.5 text-[11px] font-bold text-text-main">
-            React v2.0-SPA
+            v2.0
           </span>
-          <span>On-Device Engine</span>
+          <span>Alternative Credit Scoring</span>
         </div>
 
       </div>

@@ -1,9 +1,48 @@
+import { saveFileToDevice } from '../native/fileExportBridge.js';
+
 /**
- * Client-Side Bank Appeal Credit Passbook HTML Generator
- *
- * Generates an authoritative, print-ready (@media print) HTML memorandum
- * addressed to Bank Branch Credit Managers & NBFC Underwriting Committees.
+ * Client-Side Bank Appeal Credit Passbook Generator & Summary Helper
  */
+export function computePassbookSummary({ transactions = [], metrics = {} }) {
+  let totalInflow = 0;
+  let totalOutflow = 0;
+  let utilityCount = 0;
+  let onTimeUtilityCount = 0;
+
+  transactions.forEach((tx) => {
+    const amt = Number(tx.amount) || 0;
+    if (tx.type === 'Credit' || tx.category === 'Income') {
+      totalInflow += amt;
+    } else if (tx.type === 'Debit') {
+      totalOutflow += amt;
+    }
+    if (tx.category === 'Utility Bill') {
+      utilityCount += 1;
+      const st = String(tx.status || '').toLowerCase();
+      if (st.includes('time') || st.includes('paid')) {
+        onTimeUtilityCount += 1;
+      }
+    }
+  });
+
+  const avgMonthlyInflow = Math.round(totalInflow / 6);
+  const avgMonthlyOutflow = Math.round(totalOutflow / 6);
+  const netSurplus = totalInflow - totalOutflow;
+  const onTimePct = utilityCount > 0 ? Math.round((onTimeUtilityCount / utilityCount) * 100) : 100;
+
+  return {
+    totalInflow,
+    totalOutflow,
+    avgMonthlyInflow,
+    avgMonthlyOutflow,
+    netSurplus,
+    onTimePct,
+    incomeStabilityPct: Math.round((metrics?.incomeStability || 0) * 100),
+    billConsistencyPct: Math.round((metrics?.billConsistency || 0) * 100),
+    paymentRegularityPct: Math.round((metrics?.paymentRegularity || 0) * 100),
+    liquidityBufferMonths: Number(metrics?.liquidityBuffer || 0).toFixed(1),
+  };
+}
 
 export function generateBankAppealHtml({
   applicantName,
@@ -375,31 +414,13 @@ export function generateBankAppealHtml({
 }
 
 /**
- * Triggers a client-side download of the generated HTML passbook file.
- * On Android WebView, uses native Share/Save-to-Files when supported so offline exports work cleanly.
+ * Saves HTML passbook cleanly into Downloads folder on Android or downloads on Web.
  */
 export async function downloadPassbookFile(htmlContent, filename = 'CredMitra_Bank_Appeal_Passbook.html') {
   const safeName = filename.endsWith('.html') ? filename : `${filename.replace(/[^a-zA-Z0-9]/g, '_')}_Passbook.html`;
-  const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-
-  if (typeof navigator !== 'undefined' && navigator.canShare) {
-    try {
-      const file = new File([blob], safeName, { type: 'text/html' });
-      if (navigator.canShare({ files: [file] }) && /android/i.test(navigator.userAgent)) {
-        await navigator.share({ files: [file], title: 'CredMitra Bank Appeal Passbook' });
-        return;
-      }
-    } catch (err) {
-      if (err?.name === 'AbortError') return;
-    }
-  }
-
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = safeName;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  return saveFileToDevice({
+    filename: safeName,
+    mimeType: 'text/html;charset=utf-8',
+    data: htmlContent,
+  });
 }

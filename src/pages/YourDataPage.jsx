@@ -340,11 +340,6 @@ export default function YourDataPage() {
             </p>
           </div>
         </div>
-
-        <div className="inline-flex items-center justify-center gap-1.5 text-xs text-[#4F7A65] font-semibold neu-pill px-3 py-1.5 bg-[#DCE6DF]/80 border border-[#4F7A65]/30 self-start sm:self-auto whitespace-nowrap shrink-0">
-          <CheckCircle2 className="w-4 h-4 text-[#4F7A65] shrink-0" />
-          <span>On-Device • PII Scrubbed</span>
-        </div>
       </div>
 
       {/* 2. Uploaded Sources Card */}
@@ -359,7 +354,7 @@ export default function YourDataPage() {
                 Uploaded Statement & Cash-Flow Sources
               </h2>
               <p className="text-xs text-text-muted">
-                Sanitized on-device data streams used to compute your credit score
+                Sanitized data streams used to compute your credit score
               </p>
             </div>
           </div>
@@ -426,10 +421,10 @@ export default function YourDataPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h3 className="text-xs sm:text-sm font-extrabold text-[#1C2026]">
-                  One-Tap On-Device Sync
+                  One-Tap Mobile Sync
                 </h3>
                 <p className="text-[11px] text-[#575D66] mt-0.5">
-                  Pull the last 6 months of bank alerts straight into encrypted phone storage.
+                  Pull the last 6 months of bank alerts straight into local storage.
                 </p>
               </div>
 
@@ -648,7 +643,7 @@ export default function YourDataPage() {
       {reportDownloadToast && (
         <div className="p-3.5 rounded-xl bg-[#DCE6DF] border border-[#4F7A65]/40 text-[#4F7A65] text-xs font-bold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span>Your personalized Credit Report PDF has been generated and downloaded 100% on-device!</span>
+          <span>Your personalized Credit Report PDF has been generated and saved!</span>
         </div>
       )}
 

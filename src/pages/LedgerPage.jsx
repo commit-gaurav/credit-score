@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useCredit } from '../context/CreditContext';
 import { NavLink } from 'react-router-dom';
+import { saveFileToDevice } from '../native/fileExportBridge';
 import {
   Layers,
   Search,
@@ -127,8 +128,8 @@ export default function LedgerPage() {
       });
   }, [transactions, categoryFilter, searchQuery, sortOrder]);
 
-  // CSV Export utility
-  const handleExportCsv = () => {
+  // CSV Export utility (writes to Downloads folder on Android or downloads on Web)
+  const handleExportCsv = async () => {
     if (!transactions.length) return;
     const headers = ['ID', 'Date', 'Description', 'Category', 'Type', 'Amount (INR)', 'Cadence', 'Status'];
     const rows = filteredTransactions.map((t) => [
@@ -142,13 +143,11 @@ export default function LedgerPage() {
       t.status || 'Verified',
     ]);
     const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `CredMitra_Ledger_${new Date().toISOString().slice(0, 10)}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
+    await saveFileToDevice({
+      filename: `CredMitra_Ledger_${new Date().toISOString().slice(0, 10)}.csv`,
+      mimeType: 'text/csv;charset=utf-8',
+      data: csvContent,
+    });
   };
 
   return (
@@ -359,7 +358,7 @@ export default function LedgerPage() {
           </div>
 
           <span className="text-[11px] text-text-muted hidden sm:inline">
-            100% Client-Side In-Memory
+            Live Verified Feed
           </span>
         </div>
 

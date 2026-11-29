@@ -310,14 +310,14 @@ export default function LoginPage() {
             )}
           </div>
 
-          {/* On-Device Privacy Guarantee Banner */}
+          {/* Local Privacy Banner */}
           <div className="neu-inset rounded-2xl p-4 bg-stone-100/50 border border-[rgba(59,103,144,0.18)] flex flex-col gap-2">
             <div className="flex items-center gap-2 text-xs font-bold text-text-main">
               <Lock className="w-4 h-4 text-[#2F5D8A] shrink-0" />
-              <span>100% On-Device Privacy Guarantee</span>
+              <span>Private Local Account Storage</span>
             </div>
             <p className="text-[11px] text-text-muted leading-relaxed">
-              Your credentials, banking statements, and SMS alerts stay <strong>100% on this device</strong>. Personal identifiers (PAN, Aadhaar, phone numbers) are scrubbed before credit scoring.
+              Your credentials and banking files are saved privately on your device, with personal identifiers automatically scrubbed before credit scoring.
             </p>
           </div>
 

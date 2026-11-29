@@ -183,9 +183,6 @@ export default function ProfilePage() {
               <h1 className="text-lg sm:text-xl md:text-2xl font-black text-text-main tracking-tight">
                 Profile & Financial Settings
               </h1>
-              <span className="neu-pill px-3 py-1 text-[10px] font-bold text-accent-blue bg-blue-50/70 border border-blue-200/50 whitespace-nowrap shrink-0">
-                100% On-Device
-              </span>
             </div>
             <p className="text-xs sm:text-sm text-text-muted mt-1">
               Manage your user identity, verified bank accounts, liquid savings runway, and privacy controls.
@@ -248,7 +245,7 @@ export default function ProfilePage() {
               <div className="flex flex-wrap items-center justify-center gap-2 mt-3">
                 <span className="neu-pill px-3 py-1 text-[10px] font-black text-[#3F6F58] bg-[#DFE5DF] border border-[#3F6F58]/35 inline-flex items-center justify-center gap-1 shadow-xs whitespace-nowrap">
                   <ShieldCheck className="w-3 h-3 text-[#3F6F58] shrink-0" />
-                  <span>{user?.sub ? 'Google Verified' : 'On-Device Account'}</span>
+                  <span>{user?.sub ? 'Google Verified' : 'Verified Account'}</span>
                 </span>
 
                 <span className="neu-pill px-3 py-1 text-[10px] font-semibold text-text-muted bg-white/70 border border-black/5 inline-flex items-center justify-center gap-1 whitespace-nowrap">
@@ -449,10 +446,10 @@ export default function ProfilePage() {
 
               <div className="neu-inset rounded-xl p-3 bg-stone-100/50">
                 <span className="text-[10px] font-bold text-text-muted uppercase block">
-                  Ingestion Mode
+                  Processing Mode
                 </span>
                 <span className="text-xs font-extrabold text-emerald-700 block mt-0.5">
-                  100% In-Memory
+                  Direct Statement Sync
                 </span>
               </div>
             </div>
@@ -487,7 +484,7 @@ export default function ProfilePage() {
             {uploadSuccessToast && (
               <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-500/40 text-emerald-800 text-xs font-bold flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>New statement ingested on-device! Credit metrics recalculated instantly.</span>
+                <span>New statement imported! Credit metrics recalculated instantly.</span>
               </div>
             )}
           </div>
@@ -673,10 +670,10 @@ export default function ProfilePage() {
               </div>
               <div>
                 <h3 className="text-base font-extrabold text-text-main">
-                  Privacy & On-Device Data Controls
+                  Privacy &amp; Data Controls
                 </h3>
                 <p className="text-xs text-text-muted">
-                  Client-side sandbox integrity, zero telemetry, and local cache controls
+                  Zero telemetry and local storage controls
                 </p>
               </div>
             </div>
@@ -686,10 +683,10 @@ export default function ProfilePage() {
               <div className="p-3 rounded-xl neu-inset bg-stone-100/50">
                 <span className="text-[10px] font-bold text-emerald-700 uppercase block flex items-center gap-1">
                   <CheckCircle2 className="w-3 h-3" />
-                  <span>On-Device Only</span>
+                  <span>Private Storage</span>
                 </span>
                 <span className="text-xs text-text-muted mt-1 block">
-                  100% in-memory processing. Zero bank statements are uploaded to cloud servers.
+                  Your bank statements and balances stay saved privately in your browser or phone.
                 </span>
               </div>
 

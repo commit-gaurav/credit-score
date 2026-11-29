@@ -48,7 +48,7 @@ export default function SettingsPage() {
   const [downloadMsg, setDownloadMsg] = useState('');
 
   const applicantName = user?.name || 'Verified Applicant';
-  const applicantEmail = user?.email || 'Local On-Device Profile';
+  const applicantEmail = user?.email || 'Local Profile';
   const { score, riskTier } = simulatedData;
   const nativeMode = isNativeApp();
 
@@ -157,7 +157,7 @@ export default function SettingsPage() {
             </div>
             <div className="min-w-0">
               <h3 className="text-sm sm:text-base font-extrabold text-[#1C2026]">
-                On-Device Storage
+                Local Storage
               </h3>
               <p className="text-xs text-[#575D66]">
                 {nativeMode ? 'Private SQLite database on phone' : 'Local browser storage'} •{' '}
@@ -296,7 +296,7 @@ export default function SettingsPage() {
         isOpen={isClearModalOpen}
         onClose={() => !isClearing && setIsClearModalOpen(false)}
         title="Erase All Local Data?"
-        subtitle="100% On-Device Reset"
+        subtitle="Reset Local Storage"
         icon={AlertTriangle}
         maxWidth="max-w-md"
       >
