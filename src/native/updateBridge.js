@@ -1,6 +1,10 @@
+import { Capacitor, registerPlugin } from '@capacitor/core';
+
+const AppUpdater = registerPlugin('AppUpdater');
+
 // Matches the installed version in package.json / android build
-export const CURRENT_APP_VERSION = '2.0.2';
-export const CURRENT_VERSION_CODE = 3;
+export const CURRENT_APP_VERSION = '2.0.3';
+export const CURRENT_VERSION_CODE = 4;
 
 // Public GitHub Releases endpoint for AltScore AI
 const GITHUB_REPO = 'commit-gaurav/credit-score';
@@ -128,13 +132,13 @@ export async function checkForAppUpdate() {
 }
 
 /**
- * Starts downloading the new .apk from GitHub Releases so Android prompts an in-place update
- * (keeping all existing on-device SQLite data intact).
+ * Downloads the new .apk from GitHub Releases directly inside the app's private cache
+ * and opens Android's native Update prompt (keeping all existing SQLite data intact).
  *
- * Expects: downloadUrl (string)
- * Returns: { started: boolean, message: string }
+ * Expects: downloadUrl (string), filename (optional string)
+ * Returns: Promise<{ started: boolean, message: string }>
  */
-export function downloadAndInstallUpdate(downloadUrl) {
+export async function downloadAndInstallUpdate(downloadUrl, filename = 'CredMitra-update.apk') {
   if (!downloadUrl || typeof downloadUrl !== 'string') {
     return { started: false, message: 'No APK download link was provided.' };
   }
@@ -142,16 +146,36 @@ export function downloadAndInstallUpdate(downloadUrl) {
   // Only allow trusted GitHub release/asset HTTPS links
   const isTrustedGithubUrl =
     downloadUrl.startsWith('https://github.com/') ||
-    downloadUrl.startsWith('https://objects.githubusercontent.com/');
+    downloadUrl.startsWith('https://objects.githubusercontent.com/') ||
+    downloadUrl.startsWith('https://release-assets.githubusercontent.com/');
 
   if (!isTrustedGithubUrl) {
     return { started: false, message: 'Blocked untrusted download URL.' };
   }
 
-  // Opening the .apk link lets Android's system downloader handle download + in-place update prompt
-  window.open(downloadUrl, '_system');
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const res = await AppUpdater.downloadAndInstall({
+        url: downloadUrl,
+        filename,
+      });
+      return {
+        started: Boolean(res?.started),
+        needsInstallPermission: Boolean(res?.needsInstallPermission),
+        message: res?.message || 'Update ready — confirm installation on your phone.',
+      };
+    } catch (err) {
+      return {
+        started: false,
+        message: err?.message || 'Could not download update inside the app.',
+      };
+    }
+  }
+
+  // Website fallback opens the release link in a new browser tab
+  window.open(downloadUrl, '_blank', 'noopener,noreferrer');
   return {
     started: true,
-    message: 'Downloading update APK — tap the downloaded file notification to update.',
+    message: 'Opening GitHub Releases download page...',
   };
 }

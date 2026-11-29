@@ -3,7 +3,6 @@ import { useAuth } from '../context/AuthContext';
 import { useCredit } from '../context/CreditContext';
 import { useNavigate, NavLink } from 'react-router-dom';
 import PassbookPrintModal from '../components/PassbookPrintModal';
-import { generateBankAppealHtml, downloadPassbookFile } from '../utils/passbookExport';
 import { generateUserReportPDF } from '../utils/pdfGenerators';
 import { isAppTarget } from '../native/platform';
 import {
@@ -60,12 +59,12 @@ export default function ProfilePage() {
   const [profileSavedToast, setProfileSavedToast] = useState(false);
 
   // Liquid Balance Form States
-  const [liquidInput, setLiquidInput] = useState(liquidBalance.toString());
+  const [liquidInput, setLiquidInput] = useState(String(liquidBalance ?? 28500));
   const [liquidSavedToast, setLiquidSavedToast] = useState(false);
 
   // Sync liquidInput with context liquidBalance whenever it changes
   useEffect(() => {
-    setLiquidInput(liquidBalance.toString());
+    setLiquidInput(String(liquidBalance ?? 28500));
   }, [liquidBalance]);
 
   // Passbook & Purge States
@@ -74,7 +73,7 @@ export default function ProfilePage() {
   const [purgeSuccess, setPurgeSuccess] = useState(false);
   const [uploadSuccessToast, setUploadSuccessToast] = useState(false);
 
-  const { score, probability, riskTier, microLine } = simulatedData;
+  const { score = 0, probability = 0, riskTier = 'Near-Prime', microLine = 0 } = simulatedData || {};
   const applicantName = user?.name || 'Verified Applicant';
 
   // Fallback initials for avatar
@@ -122,21 +121,6 @@ export default function ProfilePage() {
     }
   };
 
-  // Passbook HTML generation
-  const passbookHtml = useMemo(() => {
-    return generateBankAppealHtml({
-      applicantName,
-      applicantRole: 'Verified Thin-File Borrower',
-      accountNumber: selectedAccount,
-      score,
-      probability,
-      riskTier,
-      microLine,
-      metrics: simulatedMetrics,
-      transactions,
-    });
-  }, [applicantName, selectedAccount, score, probability, riskTier, microLine, simulatedMetrics, transactions]);
-
   const handleDownloadUserReport = () => {
     generateUserReportPDF({
       applicantName,
@@ -150,10 +134,6 @@ export default function ProfilePage() {
       metrics: simulatedMetrics,
       transactions,
     });
-  };
-
-  const handleDownloadPassbook = () => {
-    downloadPassbookFile(passbookHtml, applicantName);
   };
 
   // Danger zone: Wipe all local financial data
@@ -518,7 +498,7 @@ export default function ProfilePage() {
                   Current Cash Runway
                 </span>
                 <span className="text-base sm:text-lg font-black text-[#B85D40] block mt-0.5 tabular-nums">
-                  {simulatedMetrics.liquidityBuffer.toFixed(1)} Months
+                  {Number(simulatedMetrics?.liquidityBuffer || 0).toFixed(1)} Months
                 </span>
                 <span className="text-[10px] text-text-muted block mt-0.5">
                   Survival reserve buffer
@@ -765,7 +745,6 @@ export default function ProfilePage() {
       <PassbookPrintModal
         isOpen={isPrintModalOpen}
         onClose={() => setIsPrintModalOpen(false)}
-        htmlContent={passbookHtml}
         applicantName={applicantName}
       />
     </div>

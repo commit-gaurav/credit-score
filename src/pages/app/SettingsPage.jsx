@@ -44,6 +44,7 @@ export default function SettingsPage() {
 
   // GitHub Releases app update check state
   const [isCheckingUpdate, setIsCheckingUpdate] = useState(false);
+  const [isDownloadingUpdate, setIsDownloadingUpdate] = useState(false);
   const [updateInfo, setUpdateInfo] = useState(null);
   const [downloadMsg, setDownloadMsg] = useState('');
 
@@ -89,11 +90,19 @@ export default function SettingsPage() {
     }
   };
 
-  // Trigger Android system download & in-place update prompt for the new .apk
-  const handleDownloadUpdate = () => {
+  // Download new APK directly into private app folder & launch Android Update prompt
+  const handleDownloadUpdate = async () => {
     if (!updateInfo?.downloadUrl) return;
-    const res = downloadAndInstallUpdate(updateInfo.downloadUrl);
-    setDownloadMsg(res.message);
+    setIsDownloadingUpdate(true);
+    setDownloadMsg('Downloading update inside CredMitra...');
+    try {
+      const targetName =
+        updateInfo.assetName || `CredMitra-v${updateInfo.latestVersion || 'update'}.apk`;
+      const res = await downloadAndInstallUpdate(updateInfo.downloadUrl, targetName);
+      setDownloadMsg(res.message);
+    } finally {
+      setIsDownloadingUpdate(false);
+    }
   };
 
   // Sign out cleanly and return to /login
@@ -254,13 +263,19 @@ export default function SettingsPage() {
             {updateInfo.updateAvailable && updateInfo.downloadUrl && (
               <button
                 type="button"
+                disabled={isDownloadingUpdate}
                 onClick={handleDownloadUpdate}
-                className="min-h-[48px] w-full sm:w-auto self-start px-5 py-2.5 rounded-full neu-btn-primary text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer"
+                className="min-h-[48px] w-full sm:w-auto self-start px-5 py-2.5 rounded-full neu-btn-primary text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
-                <Download className="w-4 h-4" />
+                {isDownloadingUpdate ? (
+                  <RefreshCw className="w-4 h-4 animate-spin shrink-0" />
+                ) : (
+                  <Download className="w-4 h-4 shrink-0" />
+                )}
                 <span>
-                  Download Update v{updateInfo.latestVersion}
-                  {updateInfo.assetSizeMb ? ` (${updateInfo.assetSizeMb})` : ''}
+                  {isDownloadingUpdate
+                    ? 'Downloading & Preparing Update...'
+                    : `Download & Install v${updateInfo.latestVersion}${updateInfo.assetSizeMb ? ` (${updateInfo.assetSizeMb})` : ''}`}
                 </span>
               </button>
             )}

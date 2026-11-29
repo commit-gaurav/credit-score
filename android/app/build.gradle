@@ -9,9 +9,9 @@ android {
         applicationId "com.altscore.ai"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 3
-        // Synced with package.json & updateBridge.js (CURRENT_APP_VERSION = '2.0.2')
-        versionName "2.0.2"
+        versionCode 4
+        // Synced with package.json & updateBridge.js (CURRENT_APP_VERSION = '2.0.3')
+        versionName "2.0.3"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -23,6 +23,13 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+    // Produce clean versioned APK names (e.g. CredMitra-v2.0.3.apk) for every release
+    applicationVariants.all { variant ->
+        variant.outputs.all { output ->
+            def suffix = variant.buildType.name == "debug" ? "" : "-${variant.buildType.name}"
+            outputFileName = "CredMitra-v${variant.versionName}${suffix}.apk"
         }
     }
     // Match Kotlin's JVM target to Java 21 used by Capacitor 8

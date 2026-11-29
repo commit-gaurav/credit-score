@@ -40,4 +40,6 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Allows one-tap offline scanning of bank & UPI transaction alerts from the phone's SMS inbox -->
     <uses-permission android:name="android.permission.READ_SMS" />
+    <!-- Allows in-app GitHub Releases updater to launch Android's package installer directly -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 </manifest>

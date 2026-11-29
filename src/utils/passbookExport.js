@@ -70,14 +70,16 @@ export function generateBankAppealHtml({
   let onTimeUtilityCount = 0;
 
   transactions.forEach((tx) => {
+    const amt = Number(tx.amount) || 0;
     if (tx.type === 'Credit' || tx.category === 'Income') {
-      totalInflow += tx.amount;
+      totalInflow += amt;
     } else if (tx.type === 'Debit') {
-      totalOutflow += tx.amount;
+      totalOutflow += amt;
     }
     if (tx.category === 'Utility Bill') {
       utilityCount += 1;
-      if (tx.status.toLowerCase().includes('time') || tx.status.toLowerCase().includes('paid')) {
+      const statusText = String(tx.status || '').toLowerCase();
+      if (statusText.includes('time') || statusText.includes('paid')) {
         onTimeUtilityCount += 1;
       }
     }
@@ -367,7 +369,7 @@ export function generateBankAppealHtml({
       </tr>
       <tr>
         <td><strong>Emergency Liquidity Runway</strong></td>
-        <td class="num">${metrics.liquidityBuffer.toFixed(1)} months</td>
+        <td class="num">${Number(metrics?.liquidityBuffer || 0).toFixed(1)} months</td>
         <td>Liquid balance buffer shields debt obligations from short-term income dips.</td>
       </tr>
     </table>
@@ -376,9 +378,9 @@ export function generateBankAppealHtml({
     <div class="section-title">2. Algorithmic Decision Reasoning (Explainable ML Drivers)</div>
     <div style="font-size: 13px; line-height: 1.6; margin-bottom: 24px;">
       <ul style="padding-left: 20px;">
-        <li><strong>Income Predictability (Score Weight +2.10):</strong> Month-over-month inflow stability is measured at <strong>${(metrics.incomeStability * 100).toFixed(0)}%</strong>, indicating reliable recurring cash receipts without irregular cessation.</li>
-        <li><strong>Bill Repayment Discipline (Score Weight +2.45):</strong> Recorded utility consistency of <strong>${(metrics.billConsistency * 100).toFixed(0)}%</strong> demonstrates strong intentionality to fulfill payment commitments.</li>
-        <li><strong>Cash Deposit Regularity (Score Weight +1.15):</strong> Active earnings deposits recorded across <strong>${(metrics.paymentRegularity * 100).toFixed(0)}%</strong> of audited monthly intervals.</li>
+        <li><strong>Income Predictability (Score Weight +2.10):</strong> Month-over-month inflow stability is measured at <strong>${(Number(metrics?.incomeStability || 0) * 100).toFixed(0)}%</strong>, indicating reliable recurring cash receipts without irregular cessation.</li>
+        <li><strong>Bill Repayment Discipline (Score Weight +2.45):</strong> Recorded utility consistency of <strong>${(Number(metrics?.billConsistency || 0) * 100).toFixed(0)}%</strong> demonstrates strong intentionality to fulfill payment commitments.</li>
+        <li><strong>Cash Deposit Regularity (Score Weight +1.15):</strong> Active earnings deposits recorded across <strong>${(Number(metrics?.paymentRegularity || 0) * 100).toFixed(0)}%</strong> of audited monthly intervals.</li>
         <li><strong>Underwriting Recommendation:</strong> Based on the absence of formal bureau defaults and strong periodic cash velocity, the applicant is recommended for micro-credit consideration up to <strong>₹${microLine.toLocaleString('en-IN')}</strong>.</li>
       </ul>
     </div>
@@ -399,12 +401,12 @@ export function generateBankAppealHtml({
       <tbody>
         ${transactions.map((tx) => `
         <tr>
-          <td>${tx.date}</td>
-          <td>${tx.description}</td>
-          <td>${tx.category}</td>
-          <td class="${tx.type === 'Credit' ? 'type-credit' : 'type-debit'}">${tx.type}</td>
-          <td style="font-variant-numeric: tabular-nums; font-weight: 700; text-align: right;">₹${tx.amount.toLocaleString('en-IN')}</td>
-          <td>${tx.status}</td>
+          <td>${tx.date || ''}</td>
+          <td>${tx.description || ''}</td>
+          <td>${tx.category || 'General'}</td>
+          <td class="${tx.type === 'Credit' ? 'type-credit' : 'type-debit'}">${tx.type || ''}</td>
+          <td style="font-variant-numeric: tabular-nums; font-weight: 700; text-align: right;">₹${(Number(tx.amount) || 0).toLocaleString('en-IN')}</td>
+          <td>${tx.status || 'Verified'}</td>
         </tr>`).join('')}
       </tbody>
     </table>

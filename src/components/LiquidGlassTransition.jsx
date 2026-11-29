@@ -8,25 +8,22 @@ import { motion, AnimatePresence } from 'framer-motion';
 export const TRANSITION_CONFIG = {
   initial: {
     opacity: 0,
-    y: 16,
-    scale: 0.985,
-    filter: 'blur(8px)',
+    y: 12,
+    scale: 0.99,
   },
   animate: {
     opacity: 1,
     y: 0,
     scale: 1,
-    filter: 'blur(0px)',
   },
   exit: {
     opacity: 0,
-    y: -12,
+    y: -8,
     scale: 0.99,
-    filter: 'blur(6px)',
   },
   transition: {
-    duration: 0.38,
-    ease: [0.22, 1, 0.36, 1], // fluid cubic-bezier morph curve
+    duration: 0.28,
+    ease: [0.22, 1, 0.36, 1], // fluid cubic-bezier morph curve (GPU opacity + transform only)
   },
 };
 
